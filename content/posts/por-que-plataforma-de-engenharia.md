@@ -46,6 +46,8 @@ Talvez você não precise. Se os times já conseguem publicar de forma simples e
 
 Eu começaria por uma tarefa que se repete, não por um portal. Pega o caminho pra publicar um serviço novo e pede pra um segundo time tentar usá-lo. Onde ele para? Precisa pedir o mesmo acesso três vezes? Não consegue saber se a publicação deu certo? São esses pontos que dizem o que vale melhorar primeiro.
 
-Este é o primeiro texto da série **Montando uma plataforma de engenharia**. Nos próximos, vou mostrar como a gente provisiona a infraestrutura, como decide quais mudanças podem seguir e como essas peças se conectam num laboratório. A ideia é sair da teoria e mostrar o caminho funcionando na prática.
+Este é o primeiro texto da série **Montando uma plataforma de engenharia**. Existem várias formas de construir uma plataforma. No nosso laboratório, vou mostrar uma delas: usar a API do Kubernetes pra declarar o que os times precisam e separar a coordenação das mudanças dos ambientes onde as aplicações rodam. Nos próximos textos, vou mostrar a arquitetura, como a gente provisiona a infraestrutura, como decide quais mudanças podem seguir e como acompanha o que tá rodando.
+
+Pra acompanhar os próximos textos, dá pra seguir a [categoria Engenharia de Plataforma aqui no blog](/categories/platform-engineering/) ou me [acompanhar no LinkedIn](https://www.linkedin.com/in/davidferreirams/).
 
 Seu time já entrega software. A pergunta é: **o próximo time consegue entregar também sem ter que redescobrir o caminho?**
