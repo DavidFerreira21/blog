@@ -1,0 +1,19 @@
+/* Keep the intro article aligned with the reading column. */
+.post-single--editorial {
+  --editorial-width: min(780px, calc(100vw - (var(--gap) * 2)));
+}
+.post-single--editorial .post-header > *,
+.post-single--editorial .post-footer {
+  width: var(--editorial-width);
+  max-width: var(--editorial-width);
+}
+.post-single--editorial .post-lead {
+  width: var(--editorial-width);
+  margin: 1.35rem auto 1rem;
+  font-size: 1.08rem;
+  line-height: 1.7;
+  color: var(--primary);
+}
+.post-single--editorial .post-lead p + p {
+  margin-top: .65rem;
+}
