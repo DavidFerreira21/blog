@@ -53,7 +53,7 @@
     var content = document.querySelector('.post-single .post-content');
     if (!content) return;
     var headings = Array.from(content.querySelectorAll('h2[id], h3[id]'));
-    if (headings.length >= 3) {
+    if (headings.length >= 3 && !content.closest('[data-article-toc="off"]')) {
       var toc = document.createElement('nav');
       toc.className = 'article-toc';
       toc.setAttribute('aria-label', 'Nesta página');

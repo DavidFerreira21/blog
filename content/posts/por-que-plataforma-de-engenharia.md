@@ -7,23 +7,24 @@ summary: "Seu time já entrega software. O próximo consegue entregar sem redesc
 tags: ["golden-path", "experiencia-do-desenvolvedor", "entrega-de-software"]
 categories: ["platform-engineering"]
 draft: false
+layout: "editorial"
 cover:
   image: "images/por-que-plataforma-de-engenharia.jpg"
   alt: "Caminhos sinuosos convergem em uma rota dourada compartilhada."
+editorialIntro: |-
+  O código tá pronto. Agora falta descobrir quem libera o acesso, como publicar e onde olhar se der errado.  
+  O time do lado resolveu tudo isso mês passado.  
+  O seu tá começando do zero.
+  
+  É aí que uma plataforma de engenharia começa a fazer sentido.
 ---
-O código tá pronto. Agora falta descobrir quem libera o acesso, como publicar e onde olhar se der errado.  
-O time do lado resolveu tudo isso mês passado.  
-O seu tá começando do zero.
-
-É aí que uma plataforma de engenharia começa a fazer sentido.
-
 ## O que é uma plataforma de engenharia?
 
-É o conjunto de serviços, ferramentas e caminhos que uma empresa oferece aos seus times pra desenvolver, publicar e operar software com autonomia. **A plataforma é o que os times usam. Engenharia de plataforma é o trabalho de construir, manter e melhorar isso junto com quem usa.**
+É o conjunto de serviços, ferramentas e caminhos que uma empresa oferece aos seus times pra desenvolver, publicar e operar software com autonomia. **A plataforma é o que os times usam. Engenharia de plataforma é o trabalho de construir, manter e melhorar isso junto com quem usa.** O [white paper de plataformas da Cloud Native Computing Foundation (CNCF)](https://tag-app-delivery.cncf.io/whitepapers/platforms/#what-is-a-platform) descreve essa ideia: organizar serviços e recursos em torno do que os times precisam fazer.
 
 Volta pro time com o código pronto. Em vez de vasculhar conversas antigas pra descobrir como publicar, ele encontra um caminho que explica o que precisa informar, prepara o ambiente e mostra onde acompanhar se o serviço ficou no ar. Se um acesso precisa de aprovação, o caminho já deixa claro quem aprova e onde fazer o pedido. Autonomia não é fazer tudo sem regras. É saber como avançar sem precisar descobrir o processo a cada vez.
 
-Esse caminho recomendado e mantido pela plataforma tem um nome: **Golden Path**. No nosso exemplo, é o caminho que leva o time do código pronto ao serviço no ar, com os acessos e o monitoramento de que ele precisa.
+Esse caminho recomendado e mantido pela plataforma tem um nome: **Golden Path**. No nosso exemplo, é o caminho que leva o time do código pronto ao serviço no ar, com os acessos e o monitoramento de que ele precisa. O [Spotify Engineering conta como usa Golden Paths](https://engineering.atspotify.com/2020/8/how-we-use-golden-paths-to-solve-fragmentation-in-our-software-ecosystem) para compartilhar práticas recomendadas sem deixar cada time montar o caminho sozinho.
 
 ## Por que ela existe?
 
@@ -37,7 +38,7 @@ As ferramentas que a empresa já usa continuam fazendo o trabalho por baixo. A d
 
 Porque o improviso fica mais caro quando crescem os times, os serviços e as exigências de segurança. Num time pequeno, perguntar no chat quem libera um acesso pode resolver. Se vários times fazem a mesma pergunta toda semana, você tem gente esperando pra entregar e gente parando o próprio trabalho pra responder.
 
-E nem sempre instalar mais uma ferramenta reduz esse esforço. Cada ferramenta pode resolver bem uma parte do trabalho. Alguém ainda precisa fazer essas partes funcionarem juntas pra quem tá tentando publicar um serviço.
+Com mais times e serviços, também crescem as ferramentas e os processos que cada time precisa juntar: acesso, publicação, monitoramento e suporte. Se todo mundo faz essa integração por conta própria, o trabalho se repete. A plataforma ganha valor quando organiza essas peças num caminho que mais de um time consegue usar.
 
 ## Quando eu realmente preciso disso?
 
