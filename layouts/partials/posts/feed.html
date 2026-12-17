@@ -2,16 +2,16 @@
 {{- $count := len $pages -}}
 {{- $showCategorySelect := .showCategorySelect | default false -}}
 {{- $currentCategory := .currentCategory | default "" -}}
-{{- $currentCategoryLabel := .currentCategoryLabel | default "Todas as categorias" -}}
-{{- $allCategoriesLabel := .allCategoriesLabel | default "Todas as categorias" -}}
+{{- $currentCategoryLabel := .currentCategoryLabel | default (cond (eq site.Language.Lang "en") "All categories" "Todas as categorias") -}}
+{{- $allCategoriesLabel := .allCategoriesLabel | default (cond (eq site.Language.Lang "en") "All categories" "Todas as categorias") -}}
 {{- $showTags := .showTags | default false -}}
 {{- $searchInputID := .searchInputID | default "posts-search-input" -}}
-{{- $searchLabel := .searchLabel | default "Buscar conteúdo" -}}
-{{- $searchPlaceholder := .searchPlaceholder | default "Buscar por título, resumo, tag ou categoria" -}}
-{{- $emptyTitle := .emptyTitle | default "Nenhum conteúdo encontrado." -}}
-{{- $emptyBody := .emptyBody | default "Tente buscar por outro termo, tag ou categoria." -}}
+{{- $searchLabel := .searchLabel | default (cond (eq site.Language.Lang "en") "Search content" "Buscar conteúdo") -}}
+{{- $searchPlaceholder := .searchPlaceholder | default (cond (eq site.Language.Lang "en") "Search by title, summary, tag, or category" "Buscar por título, resumo, tag ou categoria") -}}
+{{- $emptyTitle := .emptyTitle | default (cond (eq site.Language.Lang "en") "No content found." "Nenhum conteúdo encontrado.") -}}
+{{- $emptyBody := .emptyBody | default (cond (eq site.Language.Lang "en") "Try a different keyword, tag, or category." "Tente buscar por outro termo, tag ou categoria.") -}}
 {{- $itemSingular := .itemSingular | default "item" -}}
-{{- $itemPlural := .itemPlural | default "itens" -}}
+{{- $itemPlural := .itemPlural | default (cond (eq site.Language.Lang "en") "items" "itens") -}}
 
 <section
     class="posts-feed"
@@ -29,7 +29,7 @@
                     placeholder="{{ $searchPlaceholder }}"
                     autocomplete="off"
                     data-posts-search-input>
-                <button class="posts-search__clear" type="button" hidden data-posts-search-clear>Limpar</button>
+                <button class="posts-search__clear" type="button" hidden data-posts-search-clear>{{ if eq site.Language.Lang "en" }}Clear{{ else }}Limpar{{ end }}</button>
             </div>
         </div>
 
@@ -39,10 +39,10 @@
             <details class="posts-category-dropdown">
                 <summary>{{ $currentCategoryLabel }}</summary>
                 <div class="posts-category-options">
-                    <a class="posts-category-option{{ if eq $currentCategory "" }} is-active{{ end }}" href="{{ "posts/" | relURL }}">{{ $allCategoriesLabel }}</a>
-                    {{- range $name, $_ := . }}
+                    <a class="posts-category-option{{ if eq $currentCategory "" }} is-active{{ end }}" href="{{ "posts/" | relLangURL }}">{{ $allCategoriesLabel }}</a>
+                    {{- range $name, $weighted := . }}
                     {{- $slug := $name | urlize -}}
-                    <a class="posts-category-option{{ if eq $slug $currentCategory }} is-active{{ end }}" href="{{ printf "categories/%s/" $slug | relURL }}">{{ $name }}</a>
+                    <a class="posts-category-option{{ if eq $slug $currentCategory }} is-active{{ end }}" href="{{ printf "categories/%s/" $slug | relLangURL }}">{{ $weighted.Page.LinkTitle }}</a>
                     {{- end }}
                 </div>
             </details>
@@ -51,7 +51,7 @@
         {{- end }}
     </div>
 
-    <p class="posts-search__status" data-posts-search-status>{{ $count }} {{ if eq $count 1 }}{{ $itemSingular }} disponível{{ else }}{{ $itemPlural }} disponíveis{{ end }}</p>
+    <p class="posts-search__status" data-posts-search-status>{{ $count }} {{ if eq $count 1 }}{{ $itemSingular }}{{ else }}{{ $itemPlural }}{{ end }} {{ if eq site.Language.Lang "en" }}available{{ else if eq $count 1 }}disponível{{ else }}disponíveis{{ end }}</p>
 
     <div class="posts-grid">
         {{- range $pages }}

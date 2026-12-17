@@ -3,8 +3,8 @@
 
 {{- partial "posts/hero.html" (dict
     "title" .Title
-    "kicker" "Navegação"
-    "subtitle" "Escolha um tópico para ver os conteúdos filtrados."
+    "kicker" (cond (eq .Lang "en") "Browse" "Navegação")
+    "subtitle" (cond (eq .Lang "en") "Choose a topic to browse its articles." "Escolha um tópico para ver os conteúdos filtrados.")
 ) }}
 
 <section class="posts-feed">
@@ -12,7 +12,7 @@
         {{- range $terms }}
         <a class="term-card" href="{{ .Page.RelPermalink }}">
             <h2 class="term-card__title">{{ .Page.Title }}</h2>
-            <p class="term-card__count">{{ .Count }} {{ if eq .Count 1 }}publicação{{ else }}publicações{{ end }}</p>
+            <p class="term-card__count">{{- $count := len (partial "posts/localized-pages.html" .Page) -}}{{ $count }} {{ if eq site.Language.Lang "en" }}{{ if eq $count 1 }}article{{ else }}articles{{ end }}{{ else }}{{ if eq $count 1 }}publicação{{ else }}publicações{{ end }}{{ end }}</p>
         </a>
         {{- end }}
     </div>

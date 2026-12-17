@@ -1,5 +1,5 @@
 {{ define "main" }}
-{{- $pages := .Pages.ByDate.Reverse -}}
+{{- $pages := partial "posts/localized-pages.html" . -}}
 {{- $count := len $pages -}}
 {{- $latestUpdate := "-" -}}
 {{- if gt $count 0 -}}
@@ -24,11 +24,11 @@
 
 {{- partial "posts/hero.html" (dict
     "title" .Title
-    "kicker" (.Data.Plural | humanize)
-    "subtitle" (printf "%d %s" $count (cond (eq $count 1) "publicação" "publicações"))
-    "summary" $categoryBlurb
+    "kicker" (cond (eq .Lang "en") (.Data.Plural | humanize) (cond (eq .Data.Singular "category") "Categoria" (.Data.Plural | humanize)))
+    "subtitle" (printf "%d %s" $count (cond (eq .Lang "en") (cond (eq $count 1) "article" "articles") (cond (eq $count 1) "publicação" "publicações")))
+    "summary" (cond (eq .Lang "en") (.Description | default "Articles on this topic.") $categoryBlurb)
     "countPill" (printf "<strong>%d</strong> %s" $count (cond (eq $count 1) "post" "posts") | safeHTML)
-    "updatedPill" (printf "Atualizado %s" $latestUpdate)
+    "updatedPill" (printf (cond (eq site.Language.Lang "en") "Updated %s" "Atualizado %s") $latestUpdate)
     "showCategoryTabs" (eq .Data.Singular "category")
     "currentCategory" $currentTerm
     "taxonomyStyle" true
@@ -39,14 +39,14 @@
     "showCategorySelect" (eq .Data.Singular "category")
     "currentCategory" $currentTerm
     "currentCategoryLabel" $currentLabel
-    "allCategoriesLabel" "Todas as categorias"
+    "allCategoriesLabel" (cond (eq site.Language.Lang "en") "All categories" "Todas as categorias")
     "showTags" true
     "searchInputID" "taxonomy-search-input"
-    "searchLabel" "Buscar posts"
+    "searchLabel" (cond (eq site.Language.Lang "en") "Search articles" "Buscar posts")
     "itemSingular" "post"
     "itemPlural" "posts"
-    "emptyTitle" "Nenhum post encontrado."
-    "emptyBody" "Tente buscar por outro termo, tag ou categoria."
+    "emptyTitle" (cond (eq site.Language.Lang "en") "No articles found." "Nenhum post encontrado.")
+    "emptyBody" (cond (eq site.Language.Lang "en") "Try a different keyword, tag, or category." "Tente buscar por outro termo, tag ou categoria.")
 ) }}
 
 {{ end }}

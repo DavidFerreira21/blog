@@ -1,5 +1,6 @@
 <script>
   (() => {
+    const english = document.documentElement.lang === "en";
     const normalize = (value) =>
       (value || "")
         .toLowerCase()
@@ -46,18 +47,18 @@
         clearButton.hidden = rawQuery.length === 0;
 
         if (!query) {
-          status.textContent = `${formatCount(indexedItems.length, singular, plural)} disponíveis`;
+          status.textContent = `${formatCount(indexedItems.length, singular, plural)} ${english ? "available" : indexedItems.length === 1 ? "disponível" : "disponíveis"}`;
           emptyState.hidden = true;
           return;
         }
 
         if (visibleCount === 0) {
-          status.textContent = `Nenhum resultado para "${rawQuery}"`;
+          status.textContent = `${english ? "No results for" : "Nenhum resultado para"} "${rawQuery}"`;
           emptyState.hidden = false;
           return;
         }
 
-        status.textContent = `${formatCount(visibleCount, singular, plural)} para "${rawQuery}"`;
+        status.textContent = `${formatCount(visibleCount, singular, plural)} ${english ? "for" : "para"} "${rawQuery}"`;
         emptyState.hidden = true;
       };
 

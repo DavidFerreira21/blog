@@ -6,7 +6,7 @@
 {{- $updatedPill := .updatedPill -}}
 {{- $showCategoryTabs := .showCategoryTabs | default false -}}
 {{- $currentCategory := .currentCategory | default "" -}}
-{{- $allCategoriesLabel := .allCategoriesLabel | default "Todas" -}}
+{{- $allCategoriesLabel := .allCategoriesLabel | default (cond (eq site.Language.Lang "en") "All" "Todas") -}}
 {{- $allCategoriesHref := .allCategoriesHref | default "posts/" -}}
 {{- $taxonomyStyle := .taxonomyStyle | default false -}}
 
@@ -36,12 +36,12 @@
             {{- end }}
 
             {{- if $showCategoryTabs }}
-            <nav class="posts-hero__category-tabs" aria-label="Categorias principais">
-                <a class="posts-hero__category-tab{{ if eq $currentCategory "" }} is-active{{ end }}" href="{{ $allCategoriesHref | relURL }}">{{ $allCategoriesLabel }}</a>
+            <nav class="posts-hero__category-tabs" aria-label="{{ if eq site.Language.Lang "en" }}Main categories{{ else }}Categorias principais{{ end }}">
+                <a class="posts-hero__category-tab{{ if eq $currentCategory "" }} is-active{{ end }}" href="{{ $allCategoriesHref | relLangURL }}">{{ $allCategoriesLabel }}</a>
                 {{- with site.Taxonomies.categories }}
-                {{- range $name, $_ := . }}
+                {{- range $name, $weighted := . }}
                 {{- $slug := $name | urlize -}}
-                <a class="posts-hero__category-tab{{ if eq $slug $currentCategory }} is-active{{ end }}" href="{{ printf "categories/%s/" $slug | relURL }}">{{ $name }}</a>
+                <a class="posts-hero__category-tab{{ if eq $slug $currentCategory }} is-active{{ end }}" href="{{ printf "categories/%s/" $slug | relLangURL }}">{{ $weighted.Page.LinkTitle }}</a>
                 {{- end }}
                 {{- end }}
             </nav>

@@ -1,0 +1,30 @@
+{{- $current := . -}}
+{{- if hugo.IsMultilingual }}
+<ul class="language-switch" aria-label="{{ if eq .Lang "en" }}Language{{ else }}Idioma{{ end }}">
+  {{- range site.Home.AllTranslations }}
+  {{- $lang := .Language.Lang -}}
+  {{- $name := .Language.LanguageName -}}
+  {{- $short := cond (eq $lang "en") "EN" "PT" -}}
+  {{- if eq $lang $current.Lang }}
+  <li><span aria-current="true" lang="{{ .Language.LanguageCode }}" aria-label="{{ $name }}">{{ $short }}</span></li>
+  {{- else }}
+    {{- $target := index (where $current.Translations "Lang" $lang) 0 -}}
+    {{- $fallback := and $current.IsPage (not $target) -}}
+    {{- if not $target }}
+      {{- if eq $current.Section "posts" }}
+        {{- $target = .Site.GetPage "/posts" -}}
+      {{- else }}
+        {{- $target = .Site.Home -}}
+      {{- end }}
+    {{- end }}
+    {{- with $target }}
+      {{- $label := $name -}}
+      {{- if $fallback }}
+        {{- $label = cond (eq $lang "en") "English articles (this article is only in Portuguese)" "Artigos em português (este artigo não tem tradução)" -}}
+      {{- end }}
+  <li><a href="{{ .RelPermalink }}" hreflang="{{ .Language.LanguageCode }}" lang="{{ .Language.LanguageCode }}" aria-label="{{ $label }}" title="{{ $label }}">{{ $short }}</a></li>
+    {{- end }}
+  {{- end }}
+  {{- end }}
+</ul>
+{{- end }}

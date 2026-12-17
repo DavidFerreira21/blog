@@ -2,7 +2,7 @@
 <section class="about-hero">
     <div class="about-hero__inner">
         <div class="about-hero__copy">
-            <p class="about-hero__kicker">Sobre mim</p>
+            <p class="about-hero__kicker">{{ if eq site.Language.Lang "en" }}About me{{ else }}Sobre mim{{ end }}</p>
             <h1 class="about-hero__title">{{ .Title }}</h1>
             {{- with .Params.tagline }}
             <p class="about-hero__tagline">{{ . }}</p>
@@ -11,14 +11,14 @@
             <p class="about-hero__lead">{{ . }}</p>
             {{- end }}
             <div class="about-hero__actions">
-                <a class="site-btn site-btn--primary" href="{{ "posts/" | relURL }}">Ver posts</a>
+                <a class="site-btn site-btn--primary" href="{{ "posts/" | relLangURL }}">{{ if eq site.Language.Lang "en" }}Browse articles{{ else }}Ver posts{{ end }}</a>
                 <a class="site-btn site-btn--ghost" href="https://www.linkedin.com/in/davidferreirams/" rel="noopener" target="_blank">LinkedIn</a>
             </div>
         </div>
         <div class="about-hero__media">
             <div class="about-hero__photo-frame">
                 {{- with .Params.photo }}
-                <img class="about-photo" src="{{ . | relURL }}" alt="Foto de David Ferreira" loading="lazy" decoding="async">
+                <img class="about-photo" src="{{ . | relURL }}" alt="{{ if eq site.Language.Lang "en" }}Photo of David Ferreira{{ else }}Foto de David Ferreira{{ end }}" loading="lazy" decoding="async">
                 {{- end }}
             </div>
             <p class="about-hero__caption">Cloud Platform Engineer</p>
@@ -29,8 +29,8 @@
 <section class="about-body">
     <div class="about-body__inner">
         <div class="about-body__intro">
-            <p class="about-body__kicker">Perfil profissional</p>
-            <h2 class="about-body__title">Cloud Architecture, Platform Engineering e Automação em Escala</h2>
+            <p class="about-body__kicker">{{ if eq site.Language.Lang "en" }}Professional background{{ else }}Perfil profissional{{ end }}</p>
+            <h2 class="about-body__title">{{ if eq site.Language.Lang "en" }}Cloud Architecture, Platform Engineering, and Automation at Scale{{ else }}Cloud Architecture, Platform Engineering e Automação em Escala{{ end }}</h2>
         </div>
         <div class="about-body__content">
             {{ .Content }}

@@ -3,18 +3,18 @@
 
 {{- partial "posts/hero.html" (dict
     "title" .Title
-    "kicker" "Seção"
+    "kicker" (cond (eq site.Language.Lang "en") "Section" "Seção")
     "subtitle" .Description
 ) }}
 
 {{- partial "posts/feed.html" (dict
     "pages" $pages
     "searchInputID" "section-search-input"
-    "searchLabel" "Buscar conteúdo"
+    "searchLabel" (cond (eq site.Language.Lang "en") "Search content" "Buscar conteúdo")
     "itemSingular" "item"
-    "itemPlural" "itens"
-    "emptyTitle" "Nenhum conteúdo encontrado."
-    "emptyBody" "Tente buscar por outro termo."
+    "itemPlural" (cond (eq site.Language.Lang "en") "items" "itens")
+    "emptyTitle" (cond (eq site.Language.Lang "en") "No content found." "Nenhum conteúdo encontrado.")
+    "emptyBody" (cond (eq site.Language.Lang "en") "Try a different keyword." "Tente buscar por outro termo.")
 ) }}
 
 {{ end }}
