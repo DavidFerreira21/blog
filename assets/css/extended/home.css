@@ -617,3 +617,40 @@ html[data-theme="dark"] .card-media {
   .home-topics { padding-block: 2.5rem; }
   .home-featured__intro h2 { max-width: 100%; }
 }
+
+/* Home starts with the feed: use one full-width canvas from the top navigation. */
+body:has(.main > .home-feed:first-child) {
+  --home-seam-top: #0e1929;
+  --home-seam-middle: #0d1624;
+  --home-seam-bottom: #101a29;
+}
+
+body:has(.main > .home-feed:first-child) header.header {
+  background: var(--home-seam-top) !important;
+  border-bottom: 0;
+}
+
+.main:has(> .home-feed:first-child) {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  background: var(--home-seam-top);
+}
+
+.main:has(> .home-feed:first-child) > :is(.home-feed, .home-hero, .home-topics) {
+  width: 100%;
+  margin: 0;
+  border-top: 0;
+}
+
+.main:has(> .home-feed:first-child) > .home-feed {
+  background: linear-gradient(180deg, var(--home-seam-top), var(--home-seam-middle));
+}
+
+.main:has(> .home-feed:first-child) > .home-hero {
+  background: linear-gradient(180deg, var(--home-seam-middle), var(--home-seam-bottom));
+}
+
+.main:has(> .home-feed:first-child) > .home-topics {
+  background: var(--home-seam-bottom);
+}
