@@ -1,7 +1,7 @@
 {{- define "main" }}
 
 {{- $intro := .Params.editorialIntro -}}
-<article class="post-single{{ with $intro }} post-single--editorial{{ end }}{{ if .Params.wideEditorial }} post-single--wide{{ end }}"{{ with $intro }} data-article-toc="off"{{ end }}>
+<article class="post-single{{ with $intro }} post-single--editorial{{ end }}"{{ with $intro }} data-article-toc="off"{{ end }}>
   <header class="post-header">
     {{ partial "breadcrumbs.html" . }}
     <h1 class="post-title entry-hint-parent">

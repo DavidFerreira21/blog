@@ -1,5 +1,6 @@
 .post-single {
-  --post-shell-width: min(1120px, calc(100vw - (var(--gap) * 2)));
+  --post-reading-gutter: var(--gap);
+  --post-shell-width: min(1120px, calc(100vw - var(--post-reading-gutter) - var(--post-reading-gutter)));
   width: 100vw;
   max-width: none;
   margin-left: calc(-50vw + 50%);
@@ -214,14 +215,20 @@
   }
 }
 
-/* Reading UX — narrow measure, navigable headings and progress. */
-.post-single { --post-shell-width: min(1120px, calc(100vw - (var(--gap) * 2))); }
-.post-single .post-content { width: min(780px, var(--post-shell-width)); max-width: min(780px, var(--post-shell-width)); padding: 2.5rem clamp(1.3rem,4vw,3rem); }
+/* Reuse the title's reading shell for the article body at every viewport. */
+.post-single .post-content {
+  padding: 2rem clamp(0.75rem, 2vw, 1.5rem) 2.2rem;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 720px) {
+  .post-single { --post-reading-gutter: 14px; }
+  .post-single .post-content { padding-block: 1.4rem 1.65rem; }
+}
 .post-single .post-content p, .post-single .post-content li { line-height: 1.85; }
 .post-single .post-content h2, .post-single .post-content h3 { scroll-margin-top: 110px; }
 .post-single .post-content img { max-width: 100%; height: auto; border-radius: 12px; }
 .post-single .post-content pre { overflow-x: auto; border-radius: 12px; }
-.article-toc { width: min(780px, var(--post-shell-width)); margin: 1.1rem auto 1.5rem; padding: 1.1rem 1.5rem; border-radius: 14px; background: rgba(18,33,53,.86); border: 1px solid rgba(141,170,207,.19); }
+.article-toc { width: var(--post-shell-width); margin: 1.1rem auto 1.5rem; padding: 1.1rem 1.5rem; border-radius: 14px; background: rgba(18,33,53,.86); border: 1px solid rgba(141,170,207,.19); }
 .article-toc strong { display: block; color: #edf6ff; margin-bottom: .5rem; }
 .article-toc ol { margin: 0; padding-left: 1.25rem; columns: 2; column-gap: 2rem; }
 .article-toc li { break-inside: avoid; margin: .38rem 0; }

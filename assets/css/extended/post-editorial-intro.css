@@ -1,6 +1,6 @@
 /* Keep the intro article aligned with the reading column. */
 .post-single--editorial {
-  --editorial-width: min(780px, calc(100vw - (var(--gap) * 2)));
+  --editorial-width: var(--post-shell-width);
 }
 .post-single--editorial .post-header > *,
 .post-single--editorial .post-footer {
@@ -16,32 +16,4 @@
 }
 .post-single--editorial .post-lead p + p {
   margin-top: .65rem;
-}
-
-/* Opt-in wide editorial layout for the architecture article and its translation. */
-.post-single--editorial.post-single--wide {
-  --post-wide-gutter: var(--gap);
-  --editorial-width: min(1120px, calc(100vw - var(--post-wide-gutter) - var(--post-wide-gutter)));
-}
-
-.post-single--editorial.post-single--wide .post-lead,
-.post-single--editorial.post-single--wide .entry-cover,
-.post-single--editorial.post-single--wide .post-content {
-  width: var(--editorial-width);
-  max-width: var(--editorial-width);
-}
-
-.post-single--editorial.post-single--wide .post-content {
-  padding-inline: clamp(0.75rem, 2vw, 1.5rem);
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 720px) {
-  .post-single--editorial.post-single--wide {
-    --post-wide-gutter: 14px;
-  }
-
-  .post-single--editorial.post-single--wide .post-content {
-    padding-block: 1.4rem 1.65rem;
-  }
 }
