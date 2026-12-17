@@ -2,6 +2,8 @@
 {{- $home := site.Params.home | default dict -}}
 {{- $pages := partial "posts/localized-pages.html" (site.GetPage "/posts") -}}
 
+{{ partial "posts/home-highlights.html" (dict "pages" $pages "slugs" $home.featuredPosts) }}
+
 <section class="home-feed" aria-labelledby="latest-articles-title">
   <div class="feed-header">
     <div>
