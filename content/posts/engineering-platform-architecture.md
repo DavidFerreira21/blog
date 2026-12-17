@@ -1,0 +1,102 @@
+---
+title: "Da intenção ao deploy: como desenhei uma plataforma de engenharia"
+slug: "da-intencao-ao-deploy-arquitetura-da-plataforma"
+date: 2026-12-17
+description: "Como as camadas e os fluxos de GitOps, infraestrutura e GitOps Bridge se conectam na arquitetura de uma plataforma de engenharia."
+summary: "Do pedido do desenvolvedor à aplicação no ar: a arquitetura, os três fluxos e o Golden Path que vai validar o laboratório."
+tags: ["arquitetura","gitops","golden-path"]
+categories: ["platform-engineering"]
+draft: false
+layout: editorial
+images: ["images/engineering-platform-architecture/architecture.jpg"]
+cover:
+  image: "images/engineering-platform-architecture/architecture.jpg"
+  alt: "Diagrama geral da plataforma de engenharia: camada de experiência, planos, ambientes de execução e observabilidade."
+editorialIntro: |-
+  *Montando uma Plataforma de Engenharia, parte 2*
+  
+  Subir um microsserviço não termina quando o deploy fica verde. Ele precisa acessar as dependências certas, respeitar os controles do ambiente e dar sinais de que está funcionando. Se algo falhar, o time precisa saber onde parou.
+  
+  Foi esse problema que usei pra desenhar a arquitetura desta POC. Escolher as ferramentas veio depois.
+---
+*Arquitetura-alvo do laboratório. O recorte prático começa em homologação (UAT); produção (PROD) aparece como destino previsto. O desenho de referência ainda não mostra a API de microsserviços com Crossplane. [Abrir o diagrama em tamanho completo](https://github.com/DavidFerreira21/platform-engineering-poc/blob/addd40a96bf45f1a091a1fbfce0333d2f20a4a59/docs/arquitetura%20Plataform.png).*
+
+## A arquitetura começa pelo problema
+
+O laboratório simula o Contoso Bank, um banco fictício com vários microsserviços. Alguns precisam de banco de dados, outros guardam arquivos, e todos precisam de um jeito de publicar mudanças e acompanhar o que está rodando.
+
+Tratar a **plataforma como produto** muda a primeira pergunta. Em vez de “qual ferramenta vamos instalar?”, eu começo por “o que o time precisa entregar e o que ainda tem de descobrir sozinho?”. O dev precisa saber quais dependências a aplicação usa e como o código se conecta a elas. Ele não precisa redescobrir, a cada serviço, como pedir acesso, onde publicar a imagem ou quem acionar quando a entrega para. É essa parte da **carga cognitiva** que a plataforma pode reduzir. Se você chegou direto aqui, o [primeiro artigo explica por que isso importa mesmo quando seu time já entrega software](/posts/por-que-plataforma-de-engenharia/).
+
+## Por que separar a arquitetura em camadas?
+
+Pra mim, o valor dessa divisão está na passagem de uma camada pra outra: **onde a responsabilidade começa, onde termina e o que precisa entregar pra próxima**.
+
+Se o banco não foi criado, o problema está no provisionamento. Se o banco existe, mas a aplicação não consegue acessá-lo, a investigação é outra. Quando a fronteira e o status de cada etapa estão claros, cada time consegue atuar na sua parte sem precisar investigar o fluxo inteiro. E, se o provisionamento parar, dá pra projetar o sistema pra que pedidos novos esperem sem derrubar aplicações que já estão no ar.
+
+Usei a [arquitetura em planos do OpenChoreo](https://openchoreo.dev/blog/platforms-dont-win-ecosystems-do/) como referência pra organizar essa divisão:
+
+| Camada | Responsabilidade no laboratório |
+|---|---|
+| **Experience Layer** | É onde o dev declara o que precisa e acompanha o pedido. O portal é a interface prevista; o YAML permite mostrar o contrato sem depender da tela. |
+| **Control Plane** | Recebe a intenção na API do Kubernetes e acompanha o estado do pedido. |
+| **Workflow Plane** | Executa tarefas com começo e fim, como gerar um plano Terraform, passar pelos controles e aplicar a mudança. Na entrega da aplicação, o fluxo de CI roda testes, constrói e publica a imagem. |
+| **Data Plane** | É onde os microsserviços e suas dependências são usados em execução. |
+| **Observability Plane** | Reúne métricas, logs e traces pra mostrar como a aplicação se comporta depois do deploy. |
+
+Essas são **fronteiras lógicas de responsabilidade**. Duas camadas podem compartilhar um cluster. Separar fisicamente é uma decisão de isolamento, não uma exigência do modelo.
+
+## API-first: o contrato vem antes do portal
+
+Antes de construir o portal, preciso definir o que o time pode pedir, quem pode pedir e como acompanhar o resultado. É isso que chamo de **API-first** aqui. Escolhi a [API do Kubernetes](https://kubernetes.io/docs/reference/kubernetes-api/) porque o lab usa EKS e posso reaproveitar a autenticação e a [autorização via RBAC](https://kubernetes.io/docs/reference/access-authn-authz/controlling-access/), em vez de implementar essas peças numa API própria.
+
+O Kubernetes também permite criar tipos de recurso. Uma **CRD** define o tipo; um **CR** é um objeto daquele tipo. É a diferença entre definir o que um pedido de microsserviço aceita e registrar um pedido de verdade. A [aula de CRDs do Kubernetes Visual Guide](https://github.com/DavidFerreira21/kubernetes-visual-guide/blob/main/trilhas/03-arquitetura/crds-custom-resources/README.md) mostra isso na prática.
+
+## Três fluxos que conectam essas camadas
+
+### 1. GitOps: da intenção aos objetos no Kubernetes
+
+O pedido fica declarado e versionado no Git. O Argo CD sincroniza essa intenção com o Kubernetes. O [Lab 22](https://github.com/DavidFerreira21/platform-engineering-poc/blob/main/docs/architecture.md) usa Kustomize e Argo CD pra entregar os manifests diretamente. Na arquitetura-alvo, o Argo CD local vai sincronizar o pedido de microsserviço, e o [Crossplane](https://docs.crossplane.io/latest/composition/composite-resources/) vai criar e manter os objetos da aplicação, como `Deployment` e `Service`. O namespace e os controles compartilhados ficam no onboarding. Assim, cada objeto tem um responsável. [Princípios do GitOps](https://opengitops.dev/#gitops-principles).
+
+![O GitOps sincroniza pedidos a partir do Git; o Argo CD aplica a intenção no destino autorizado.](/images/engineering-platform-architecture/gitops-flow.webp)
+
+*O diagrama mostra o caminho atual de entrega via Argo CD. A API de microsserviços com Crossplane é a evolução descrita acima. [Abrir diagrama em tamanho completo](https://github.com/DavidFerreira21/platform-engineering-poc/blob/addd40a96bf45f1a091a1fbfce0333d2f20a4a59/docs/flows/gitops-flow.png).*
+
+### 2. Infraestrutura: do plano à AWS
+
+Rede, EKS, banco e bucket ficam com o **Terraform**. O [IaC Stack](https://iacstack.io/) é um controller Kubernetes escrito em Go que orquestra execuções de Terraform e OpenTofu. No lab, ele acompanha o pedido e aciona o Argo Workflows. O Terraform gera o plano, as políticas avaliam a mudança e, quando precisa de aprovação, o fluxo espera antes de aplicar.
+
+Escolhi manter o Terraform pra reaproveitar os módulos e o processo de revisão do plano. O Crossplane fica com os recursos da aplicação **dentro do Kubernetes**, não com a infraestrutura da AWS.
+
+![O IaC Stack acompanha a intenção de infraestrutura, e o Argo Workflows executa o plano, a aplicação de políticas e o Terraform.](/images/engineering-platform-architecture/iacstack-flow.webp)
+
+*Do pedido declarado até a execução governada do Terraform na AWS. [Abrir diagrama em tamanho completo](https://github.com/DavidFerreira21/platform-engineering-poc/blob/addd40a96bf45f1a091a1fbfce0333d2f20a4a59/docs/flows/iacstack-flow.png).*
+
+### 3. GitOps Bridge: da infraestrutura à aplicação
+
+O Terraform criou o banco. Como a aplicação sabe o endereço dele?
+
+O **GitOps Bridge** é um padrão arquitetural pra passar informações do provisionamento pra entrega via GitOps. Num [exemplo da AWS com EKS e Argo CD](https://aws.amazon.com/blogs/containers/blue-green-or-canary-amazon-eks-clusters-migration-for-stateless-argocd-workloads/), o Terraform entrega metadados que o Argo CD usa pra configurar a instalação. O [projeto GitOps Bridge](https://github.com/gitops-bridge-dev/gitops-bridge) documenta o padrão.
+
+Na nossa POC, a implementação é diferente: o Terraform publica referências não secretas, como o endereço do banco e o nome do bucket, no AWS Systems Manager Parameter Store. O External Secrets Operator disponibiliza esses dados no Kubernetes. Assim, a aplicação recebe o que precisa sem ler o state do Terraform.
+
+![O GitOps Bridge leva referências publicadas pelo Terraform no Parameter Store ao Kubernetes por meio do External Secrets Operator.](/images/engineering-platform-architecture/gitops-bridge-flow.webp)
+
+*Da saída do Terraform até o consumo das referências no Kubernetes. [Abrir diagrama em tamanho completo](https://github.com/DavidFerreira21/platform-engineering-poc/blob/addd40a96bf45f1a091a1fbfce0333d2f20a4a59/docs/flows/gitops-bridge-flow.png).*
+
+## O que vamos construir nos próximos artigos
+
+Vou detalhar a construção do laboratório etapa por etapa: montar a base da plataforma, ligar a API aos fluxos de execução, preparar homologação, publicar a aplicação e acompanhar o que está rodando. Em cada artigo, a ideia é mostrar tanto como montar a peça quanto o que ela precisa entregar pra próxima.
+
+## O teste final: validar o Golden Path
+
+Só vou considerar o laboratório validado de ponta a ponta quando a gente conseguir percorrer um **Golden Path** completo. O dev declara que quer um microsserviço Python, usando o framework padrão da companhia, com acesso a um banco e a um bucket S3. Ele continua responsável por saber do que o serviço precisa e por escrever o código que usa essas dependências. O que ele não precisa montar do zero é o caminho pra publicar, configurar acesso e acompanhar a entrega.
+
+1. **Experience Layer:** o dev declara o microsserviço e as dependências. O pedido fica registrado no Git.
+2. **Control Plane:** o Argo CD sincroniza a intenção com a API do Kubernetes. O estado do pedido fica disponível pra acompanhamento.
+3. **Workflow Plane:** o CI testa o código, constrói e publica a imagem. Se faltar infraestrutura na AWS, ela passa por um pedido separado, governado pelo fluxo de IaC Stack e Terraform, com os controles de aprovação previstos.
+4. **GitOps Bridge e Data Plane:** o Bridge disponibiliza as referências da infraestrutura. O Crossplane prepara os recursos Kubernetes da aplicação conforme o padrão, e o microsserviço roda no ambiente de destino.
+5. **Observability Plane:** o time verifica se o serviço está saudável e tem sinais pra investigar quando algo não funciona.
+
+O teste é simples de enunciar: **o dev conseguiu declarar o que queria, acompanhar a entrega e receber um microsserviço funcional sem montar cada etapa na mão?** Se ainda precisa correr atrás de três times pra descobrir onde o pedido parou, a arquitetura pode estar bem desenhada, mas o caminho ainda precisa melhorar.
+
+Essas são escolhas desta POC, não uma receita única. No próximo artigo, vou detalhar os padrões que conectam as camadas. Depois, a série entra na prática e monta o laboratório por etapas, até chegar nesse teste final. Os [fundamentos de Engenharia de Plataforma que servem de referência pra POC](https://github.com/DavidFerreira21/platform-engineering-poc/tree/main/docs/fundamentos) já estão no repositório.
