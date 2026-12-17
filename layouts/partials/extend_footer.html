@@ -54,10 +54,12 @@
     if (!content) return;
     var headings = Array.from(content.querySelectorAll('h2[id], h3[id]'));
     if (headings.length >= 3 && !content.closest('[data-article-toc="off"]')) {
-      var toc = document.createElement('nav');
-      toc.className = 'article-toc';
+      var collapsible = !!content.closest('[data-article-toc="collapsible"]');
+      var toc = document.createElement(collapsible ? 'details' : 'nav');
+      toc.className = collapsible ? 'article-toc article-toc--collapsible' : 'article-toc';
+      if (collapsible) toc.open = window.matchMedia('(min-width: 721px)').matches;
       toc.setAttribute('aria-label', '{{ if eq site.Language.Lang "en" }}On this page{{ else }}Nesta página{{ end }}');
-      var title = document.createElement('strong');
+      var title = document.createElement(collapsible ? 'summary' : 'strong');
       title.textContent = '{{ if eq site.Language.Lang "en" }}In this article{{ else }}Neste artigo{{ end }}';
       toc.appendChild(title);
       var list = document.createElement('ol');
