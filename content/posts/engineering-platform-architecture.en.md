@@ -17,9 +17,9 @@ editorialIntro: |-
   
   Shipping a microservice takes more than getting a green deployment. The service has to reach the right dependencies, respect the environment’s controls, and show that it’s working. If something goes wrong, the team needs to know where the delivery stopped.
   
-  That’s the problem I started with. This is a **proof of concept (PoC)**: a lab for testing architectural decisions, not a production platform. Picking the tools came later.
+  That’s the problem I started with. The series uses this **proof of concept (PoC)** to test engineering platform concepts, architectural choices, and tools in a lab.
 ---
-*The target architecture for the lab. Hands-on work begins in UAT; production (PROD) is a planned destination. The reference diagram does not yet show the Crossplane microservice API. [Open the full-size diagram](https://github.com/DavidFerreira21/platform-engineering-poc/blob/addd40a96bf45f1a091a1fbfce0333d2f20a4a59/docs/arquitetura%20Plataform.png).*
+*The lab’s target topology. [Open the full-size diagram](https://github.com/DavidFerreira21/platform-engineering-poc/blob/addd40a96bf45f1a091a1fbfce0333d2f20a4a59/docs/arquitetura%20Plataform.png).*
 
 ## Where does each part run?
 
@@ -31,7 +31,7 @@ UAT and production (PROD) have separate AWS accounts in the target architecture.
 - **PCI:** runs applications subject to payment card security controls.
 - **Non-PCI:** runs applications outside that scope.
 
-The lab starts in UAT. Production is shown as a planned environment, not one that the proof of concept has already deployed or validated.
+The hands-on labs start in UAT.
 
 ## Architecture starts with the problem
 
