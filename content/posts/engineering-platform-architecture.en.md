@@ -98,13 +98,13 @@ Our implementation is different. Terraform publishes non-secret references such 
 
 ## How we’ll observe what’s running
 
-A completed deployment doesn’t prove the application is healthy. In the POC design, each cluster has an **OpenTelemetry Collector**, but the signals don’t all have to take the same path:
+A completed deployment doesn’t prove the application is healthy. In the POC design, each cluster in a Spoke has an **OpenTelemetry Collector**, but the signals don’t all have to take the same path:
 
 - **Metrics** go straight to the environment’s **Amazon Managed Service for Prometheus (AMP)**. We don’t have to run a Prometheus server in every cluster, and a failure in the log and trace gateway doesn’t interrupt this path as long as the local collectors are still running.
 - **Logs and traces** go through an **OpenTelemetry Gateway** in the management cluster. It routes logs to **Loki** and traces to **Tempo**. Both run in the management cluster and store their data in the environment’s own S3 storage.
 - **Queries** are centralized in the target design. **Grafana** in the hub queries AMP for metrics. For logs and traces, the plan is to reach Loki and Tempo’s read APIs over **PrivateLink**, without exposing ingestion to the hub.
 
-[![Observability flow: collectors in each cluster, metrics sent directly to AMP, logs and traces routed through a gateway, and centralized queries in Grafana.](/images/engineering-platform-architecture/observability-flow.webp)](https://github.com/DavidFerreira21/platform-engineering-poc/blob/addd40a96bf45f1a091a1fbfce0333d2f20a4a59/docs/flows/observability-flow.png)
+[![Observability flow: collectors in each Spoke cluster, metrics sent directly to AMP, logs and traces routed through a gateway, and centralized queries in Grafana.](/images/engineering-platform-architecture/observability-flow.webp)](https://github.com/DavidFerreira21/platform-engineering-poc/blob/addd40a96bf45f1a091a1fbfce0333d2f20a4a59/docs/flows/observability-flow.png)
 
 *Validation starts in UAT: first an Argo CD metric in AMP, a log in Loki, and a trace in Tempo. Centralized queries in Grafana come later. [Observability flow and acceptance criteria in the POC documentation](https://github.com/DavidFerreira21/platform-engineering-poc/blob/main/docs/flows/observability.md).*
 
