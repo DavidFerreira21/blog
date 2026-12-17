@@ -17,9 +17,9 @@ editorialIntro: |-
   
   Subir um microsserviço não termina quando o deploy fica verde. Ele precisa acessar as dependências certas, respeitar os controles do ambiente e dar sinais de que está funcionando. Se algo falhar, o time precisa saber onde parou.
   
-  Foi desse problema que eu parti. Este é um **laboratório de prova de conceito (POC)** pra testar decisões de arquitetura, não uma plataforma em produção. Escolher as ferramentas veio depois.
+  Foi desse problema que eu parti. Nesta série, uso uma **prova de conceito (POC)** pra testar, em laboratório, conceitos de engenharia de plataforma, decisões de arquitetura e ferramentas.
 ---
-*Arquitetura-alvo do laboratório. O recorte prático começa em homologação (UAT); produção (PROD) aparece como destino previsto. O desenho de referência ainda não mostra a API de microsserviços com Crossplane. [Abrir o diagrama em tamanho completo](https://github.com/DavidFerreira21/platform-engineering-poc/blob/addd40a96bf45f1a091a1fbfce0333d2f20a4a59/docs/arquitetura%20Plataform.png).*
+*Topologia-alvo do laboratório. [Abrir o diagrama em tamanho completo](https://github.com/DavidFerreira21/platform-engineering-poc/blob/addd40a96bf45f1a091a1fbfce0333d2f20a4a59/docs/arquitetura%20Plataform.png).*
 
 ## Onde cada parte roda?
 
@@ -31,7 +31,7 @@ Homologação (UAT) e produção (PROD) têm contas separadas no desenho-alvo. C
 - **PCI:** recebe as aplicações sujeitas aos controles de segurança de cartões.
 - **Non-PCI:** recebe as aplicações fora desse escopo.
 
-O laboratório começa em UAT. Produção aparece no mapa como arquitetura prevista, não como ambiente já implantado ou validado pela POC.
+A trilha prática começa em homologação (UAT).
 
 ## A arquitetura começa pelo problema
 
