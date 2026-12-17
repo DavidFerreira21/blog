@@ -83,6 +83,18 @@ Na nossa POC, a implementação é diferente: o Terraform publica referências n
 
 *Da saída do Terraform até o consumo das referências no Kubernetes. [Abrir diagrama em tamanho completo](https://github.com/DavidFerreira21/platform-engineering-poc/blob/addd40a96bf45f1a091a1fbfce0333d2f20a4a59/docs/flows/gitops-bridge-flow.png).*
 
+## Como vamos observar o que está rodando
+
+Deploy concluído não prova que a aplicação está saudável. No desenho da POC, cada cluster tem um **OpenTelemetry Collector**, mas os sinais não precisam seguir todos pelo mesmo caminho:
+
+- **Métricas** vão direto pro **Amazon Managed Service for Prometheus (AMP)** do ambiente. Assim, a gente não precisa manter um servidor Prometheus em cada cluster, e uma falha no gateway de logs e traces não interrompe esse caminho enquanto os coletores locais continuam funcionando.
+- **Logs e traces** passam por um **OpenTelemetry Gateway** no cluster de Management. Ele encaminha logs pro **Loki** e traces pro **Tempo**. Os dois rodam no Management e guardam seus dados no S3 do próprio ambiente.
+- **Consulta** fica centralizada no desenho-alvo. O **Grafana** no Hub consulta o AMP pra métricas. Pra logs e traces, a ideia é acessar as APIs de leitura de Loki e Tempo via **PrivateLink**, sem abrir a ingestão pro Hub.
+
+[![Fluxo de observabilidade: coletores por cluster, métricas direto pro AMP, logs e traces via Gateway e consulta central pelo Grafana.](/images/engineering-platform-architecture/observability-flow.webp)](https://github.com/DavidFerreira21/platform-engineering-poc/blob/addd40a96bf45f1a091a1fbfce0333d2f20a4a59/docs/flows/observability-flow.png)
+
+*A validação começa em UAT: primeiro uma métrica do Argo CD no AMP, um log no Loki e um trace no Tempo. A consulta central pelo Grafana vem depois. [Fluxo e critérios de aceite na documentação da POC](https://github.com/DavidFerreira21/platform-engineering-poc/blob/main/docs/flows/observability.md).*
+
 ## O que vamos construir nos próximos artigos
 
 Vou detalhar a construção do laboratório etapa por etapa: montar a base da plataforma, ligar a API aos fluxos de execução, preparar homologação, publicar a aplicação e acompanhar o que está rodando. Em cada artigo, a ideia é mostrar tanto como montar a peça quanto o que ela precisa entregar pra próxima.
