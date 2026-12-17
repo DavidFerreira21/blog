@@ -2,7 +2,7 @@
 title: "From intent to deployment: how I designed an engineering platform"
 slug: "from-intent-to-deploy-platform-architecture"
 date: 2026-12-17
-description: "How the layers and flows for GitOps, infrastructure, and GitOps Bridge fit together in an engineering platform architecture."
+description: "How the layers and flows for GitOps, infrastructure, and GitOps Bridge fit together in an engineering platform proof of concept."
 summary: "From a developer request to a running application: the architecture, its three flows, and the Golden Path that will validate the lab."
 tags: ["architecture","gitops","golden-path"]
 categories: ["platform-engineering"]
@@ -17,9 +17,21 @@ editorialIntro: |-
   
   Shipping a microservice takes more than getting a green deployment. The service has to reach the right dependencies, respect the environment’s controls, and show that it’s working. If something goes wrong, the team needs to know where the delivery stopped.
   
-  That’s the problem I started with when designing this proof of concept. Picking the tools came later.
+  That’s the problem I started with. The series uses this **proof of concept (PoC)** to test engineering platform concepts, architectural choices, and tools in a lab.
 ---
-*The target architecture for the lab. Hands-on work begins in UAT; production (PROD) is a planned destination. The reference diagram does not yet show the Crossplane microservice API. [Open the full-size diagram](https://github.com/DavidFerreira21/platform-engineering-poc/blob/addd40a96bf45f1a091a1fbfce0333d2f20a4a59/docs/arquitetura%20Plataform.png).*
+*The lab’s target topology. [Open the full-size diagram](https://github.com/DavidFerreira21/platform-engineering-poc/blob/addd40a96bf45f1a091a1fbfce0333d2f20a4a59/docs/arquitetura%20Plataform.png).*
+
+## Where does each part run?
+
+The **central platform account** has one EKS cluster in the design: the **Hub**. It hosts the platform control plane and the infrastructure workflows.
+
+UAT and production (PROD) have separate AWS accounts in the target architecture. Each environment account is a **Spoke** and follows the same model, with three EKS clusters:
+
+- **Management:** runs the local Argo CD instance and centralizes log and trace collection for the environment.
+- **PCI:** runs applications subject to payment card security controls.
+- **Non-PCI:** runs applications outside that scope.
+
+The hands-on labs start in UAT.
 
 ## Architecture starts with the problem
 
