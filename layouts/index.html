@@ -1,17 +1,46 @@
 {{ define "main" }}
 {{- $home := site.Params.home | default dict -}}
-{{- $pages := where site.RegularPages "Type" "posts" -}}
-{{- $pages = $pages.ByDate.Reverse -}}
-{{- $featured := site.GetPage "posts/kubernetes-visual-guide" -}}
-{{- if eq site.Language.Lang "en" -}}
-  {{- $featured = (index (where site.Home.AllTranslations "Lang" "pt-br") 0).Site.GetPage "posts/kubernetes-visual-guide" -}}
-{{- end -}}
+{{- $pages := partial "posts/localized-pages.html" (site.GetPage "/posts") -}}
+
+<section class="home-feed" aria-labelledby="latest-articles-title">
+  <div class="feed-header">
+    <div>
+      <p class="feed-kicker">{{ if eq site.Language.Lang "en" }}What’s new{{ else }}{{ $home.feedKicker | default "Novidades" }}{{ end }}</p>
+      <h1 class="feed-title" id="latest-articles-title">{{ if eq site.Language.Lang "en" }}Latest articles{{ else }}{{ $home.feedTitle | default "Últimos artigos" }}{{ end }}</h1>
+      <p class="feed-intro">{{ if eq site.Language.Lang "en" }}New technical notes, lessons, and projects to keep exploring.{{ else }}Novos estudos, experiências e projetos — organizados para você continuar explorando.{{ end }}</p>
+    </div>
+    <a class="home-feed__all" href="{{ "posts/" | relLangURL }}">{{ if eq site.Language.Lang "en" }}All articles{{ else }}Todos os artigos{{ end }} <span aria-hidden="true">→</span></a>
+  </div>
+
+  <div class="feed-grid">
+    {{- range first 6 $pages }}
+    <article class="home-card has-media" lang="{{ .Language.LanguageCode }}">
+      <a class="card-link" href="{{ .RelPermalink }}">
+        {{- $cover := "" -}}
+        {{- with .Params.cover }}{{ $cover = .image | default "" }}{{- end -}}
+        {{- if not $cover }}{{ with .Params.image }}{{ $cover = . }}{{ end }}{{ end -}}
+        {{- if $cover }}
+        <div class="card-media"><img src="{{ $cover | relURL }}" alt="{{ .Title }}" loading="lazy" decoding="async"></div>
+        {{- end }}
+        <div class="card-meta">
+          <span class="card-section">{{ with .Params.categories }}{{ index . 0 | upper }}{{ else }}ARTIGO{{ end }}</span>
+          {{- if and (eq site.Language.Lang "en") (ne .Lang "en") }}<span class="posts-card__language" lang="en">Portuguese only</span>{{ end }}
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ time.Format "02 Jan 2006" .Date }}</time>
+        </div>
+        <h3 class="card-title">{{ .Title }}</h3>
+        {{- with .Summary }}<p class="card-summary">{{ . | plainify | truncate 150 }}</p>{{- end }}
+        <div class="home-card__read">{{ if eq site.Language.Lang "en" }}Read article{{ else }}Ler artigo{{ end }} <span aria-hidden="true">→</span></div>
+      </a>
+    </article>
+    {{- end }}
+  </div>
+</section>
 
 <section class="home-hero">
   <div class="hero-inner">
     <div class="hero-copy">
       <p class="hero-kicker"><span></span> CLOUD • PLATFORM ENGINEERING • OPEN SOURCE</p>
-      <h1 class="hero-title">{{ if eq site.Language.Lang "en" }}Architecture, automation, and <em>hands-on learning.</em>{{ else }}Arquitetura, automação e <em>aprendizado na prática.</em>{{ end }}</h1>
+      <h2 class="hero-title">{{ if eq site.Language.Lang "en" }}Architecture, automation, and <em>hands-on learning.</em>{{ else }}Arquitetura, automação e <em>aprendizado na prática.</em>{{ end }}</h2>
       <p class="hero-subtitle">{{ if eq site.Language.Lang "en" }}I share what I learn and build in Cloud, Kubernetes, and Platform Engineering, from the first idea to implementation.{{ else }}Compartilho estudos, experiências e projetos sobre Cloud, Kubernetes e engenharia de plataformas — do conceito à implementação.{{ end }}</p>
       <div class="hero-actions">
         <a class="site-btn site-btn--primary" href="{{ "posts/" | relLangURL }}">{{ if eq site.Language.Lang "en" }}Explore articles{{ else }}Explorar artigos{{ end }}</a>
@@ -27,26 +56,6 @@
   </div>
 </section>
 
-{{- with $featured }}
-<section class="home-featured" aria-labelledby="featured-title">
-  <div class="home-featured__inner">
-    <div class="home-featured__intro">
-      <p class="feed-kicker">{{ if eq site.Language.Lang "en" }}Featured project{{ else }}Projeto em destaque{{ end }}</p>
-      <h2 id="featured-title">{{ if eq site.Language.Lang "en" }}Learn Kubernetes by seeing how it works.{{ else }}Aprender Kubernetes, enxergando o que acontece.{{ end }}</h2>
-      <p>{{ if eq site.Language.Lang "en" }}An open source learning path with 49 lessons, infographics, and hands-on challenges to go beyond YAML and see how a cluster really behaves.{{ else }}Uma trilha open source com 49 aulas, infográficos e desafios práticos para ir além do YAML e entender o comportamento real do cluster.{{ end }}</p>
-      <div class="home-featured__actions">
-        <a class="site-btn site-btn--primary" href="{{ .RelPermalink }}">{{ if eq site.Language.Lang "en" }}Read about the guide (in Portuguese){{ else }}Conhecer o guia{{ end }}</a>
-        <a class="site-btn site-btn--ghost" href="https://github.com/DavidFerreira21/kubernetes-visual-guide" rel="noopener noreferrer" target="_blank">{{ if eq site.Language.Lang "en" }}View on GitHub{{ else }}Ver no GitHub{{ end }} ↗</a>
-      </div>
-    </div>
-    <a class="home-featured__media" href="{{ .RelPermalink }}" aria-label="{{ if eq site.Language.Lang "en" }}Read about the Kubernetes Visual Guide (in Portuguese){{ else }}Ler sobre o Kubernetes Visual Guide{{ end }}">
-      {{- with .Params.cover.image }}<img src="{{ . | relURL }}" alt="{{ if eq site.Language.Lang "en" }}Kubernetes diagram{{ else }}Diagrama visual Kubernetes{{ end }}" loading="lazy">{{- end }}
-      <span class="home-featured__media-label">Kubernetes Visual Guide</span>
-    </a>
-  </div>
-</section>
-{{- end }}
-
 <section class="home-topics" aria-labelledby="home-topics-title">
   <div class="home-topics__inner">
     <div>
@@ -59,39 +68,6 @@
       <a href="{{ "categories/terraform/" | relLangURL }}">Terraform <span aria-hidden="true">↗</span></a>
       <a href="{{ "categories/projetos/" | relLangURL }}">{{ if eq site.Language.Lang "en" }}Projects{{ else }}Projetos{{ end }} <span aria-hidden="true">↗</span></a>
     </nav>
-  </div>
-</section>
-
-<section class="home-feed">
-  <div class="feed-header">
-    <div>
-      <p class="feed-kicker">{{ if eq site.Language.Lang "en" }}What’s new{{ else }}{{ $home.feedKicker | default "Novidades" }}{{ end }}</p>
-      <h2 class="feed-title">{{ if eq site.Language.Lang "en" }}Latest articles{{ else }}{{ $home.feedTitle | default "Últimos artigos" }}{{ end }}</h2>
-      <p class="feed-intro">{{ if eq site.Language.Lang "en" }}New technical notes, lessons, and projects to keep exploring.{{ else }}Novos estudos, experiências e projetos — organizados para você continuar explorando.{{ end }}</p>
-    </div>
-    <a class="home-feed__all" href="{{ "posts/" | relLangURL }}">{{ if eq site.Language.Lang "en" }}All articles{{ else }}Todos os artigos{{ end }} <span aria-hidden="true">→</span></a>
-  </div>
-
-  <div class="feed-grid">
-    {{- range first 6 $pages }}
-    <article class="home-card has-media">
-      <a class="card-link" href="{{ .RelPermalink }}">
-        {{- $cover := "" -}}
-        {{- with .Params.cover }}{{ $cover = .image | default "" }}{{- end -}}
-        {{- if not $cover }}{{ with .Params.image }}{{ $cover = . }}{{ end }}{{ end -}}
-        {{- if $cover }}
-        <div class="card-media"><img src="{{ $cover | relURL }}" alt="{{ .Title }}" loading="lazy" decoding="async"></div>
-        {{- end }}
-        <div class="card-meta">
-          <span class="card-section">{{ with .Params.categories }}{{ index . 0 | upper }}{{ else }}ARTIGO{{ end }}</span>
-          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ time.Format "02 Jan 2006" .Date }}</time>
-        </div>
-        <h3 class="card-title">{{ .Title }}</h3>
-        {{- with .Summary }}<p class="card-summary">{{ . | plainify | truncate 150 }}</p>{{- end }}
-        <div class="home-card__read">{{ if eq site.Language.Lang "en" }}Read article{{ else }}Ler artigo{{ end }} <span aria-hidden="true">→</span></div>
-      </a>
-    </article>
-    {{- end }}
   </div>
 </section>
 {{ end }}
