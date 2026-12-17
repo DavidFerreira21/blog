@@ -8,6 +8,7 @@ tags: ["architecture","gitops","golden-path"]
 categories: ["platform-engineering"]
 draft: false
 layout: editorial
+wideEditorial: true
 images: ["images/engineering-platform-architecture/architecture.jpg"]
 cover:
   image: "images/engineering-platform-architecture/architecture.jpg"
