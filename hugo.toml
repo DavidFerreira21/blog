@@ -2,7 +2,7 @@ baseURL = "https://davidferreira.blog/"
 cleanDestinationDir = true
 title = "David Ferreira — Cloud & Platform Engineering"
 theme = "PaperMod"
-languageCode = "pt-br"
+defaultContentLanguage = "pt-br"
 
 [params]
   author = "David Ferreira"
@@ -29,46 +29,98 @@ languageCode = "pt-br"
   feedButtonLabel = "Ver todos"
   feedButtonUrl = "posts/"
 
-[menu]
+[languages.pt-br]
+  languageCode = "pt-BR"
+  languageName = "Português (Brasil)"
+  weight = 1
 
-  [[menu.main]]
+[languages.en]
+  languageCode = "en"
+  languageName = "English"
+  weight = 2
+
+[languages.pt-br.menu]
+
+  [[languages.pt-br.menu.main]]
     identifier = "inicio"
     name = "Início"
-    url = "/"
+    url = ""
     weight = 5
 
-  [[menu.main]]
+  [[languages.pt-br.menu.main]]
     identifier = "posts"
     name = "Posts"
-    url = "/posts/"
+    url = "posts/"
     weight = 10
 
-  [[menu.main]]
+  [[languages.pt-br.menu.main]]
     identifier = "categories/kubernetes"
     name = "Kubernetes"
-    url = "/categories/kubernetes/"
+    url = "categories/kubernetes/"
     weight = 20
 
-  [[menu.main]]
+  [[languages.pt-br.menu.main]]
     identifier = "categories/projetos"
     name = "Projetos"
-    url = "/categories/projetos/"
+    url = "categories/projetos/"
     weight = 30
 
-  [[menu.main]]
+  [[languages.pt-br.menu.main]]
     identifier = "categories/cloud"
     name = "Cloud"
-    url = "/categories/cloud/"
+    url = "categories/cloud/"
     weight = 40
 
-  [[menu.main]]
+  [[languages.pt-br.menu.main]]
     identifier = "categories/devops"
     name = "DevOps"
-    url = "/categories/devops/"
+    url = "categories/devops/"
     weight = 50
 
-  [[menu.main]]
+  [[languages.pt-br.menu.main]]
     identifier = "sobre"
     name = "Sobre"
-    url = "/sobre/"
+    url = "sobre/"
+    weight = 60
+
+  [[languages.en.menu.main]]
+    identifier = "inicio"
+    name = "Home"
+    url = ""
+    weight = 5
+
+  [[languages.en.menu.main]]
+    identifier = "posts"
+    name = "Posts"
+    url = "posts/"
+    weight = 10
+
+  [[languages.en.menu.main]]
+    identifier = "categories/kubernetes"
+    name = "Kubernetes"
+    url = "categories/kubernetes/"
+    weight = 20
+
+  [[languages.en.menu.main]]
+    identifier = "categories/projetos"
+    name = "Projects"
+    url = "categories/projetos/"
+    weight = 30
+
+  [[languages.en.menu.main]]
+    identifier = "categories/cloud"
+    name = "Cloud"
+    url = "categories/cloud/"
+    weight = 40
+
+  [[languages.en.menu.main]]
+    identifier = "categories/devops"
+    name = "DevOps"
+    url = "categories/devops/"
+    weight = 50
+
+  [[languages.en.menu.main]]
+    identifier = "sobre"
+    name = "About"
+    url = "sobre/"
     weight = 60

@@ -23,14 +23,12 @@
     {{- if not (.Param "hideMeta") }}
     <div class="post-meta">
       {{- if $intro -}}
-      {{- $months := slice "janeiro" "fevereiro" "março" "abril" "maio" "junho" "julho" "agosto" "setembro" "outubro" "novembro" "dezembro" -}}
-      {{- if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Day }} de {{ index $months (sub (int .Date.Month) 1) }} de {{ .Date.Year }}</time>{{ end -}}
+      {{- if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ if eq .Lang "en" }}{{ time.Format "January 2, 2006" .Date }}{{ else }}{{ time.Format "2 de January de 2006" .Date }}{{ end }}</time>{{ end -}}
       {{- if (.Param "ShowReadingTime") }}<span>{{ .ReadingTime }} min</span>{{ end -}}
       {{- if not (.Param "hideAuthor") }}{{ with partial "author.html" . }}<span>{{ . }}</span>{{ end }}{{ end -}}
       {{- else -}}
       {{- partial "post_meta.html" . -}}
       {{- end -}}
-      {{- partial "translation_list.html" . -}}
       {{- partial "edit_post.html" . -}}
       {{- partial "post_canonical.html" . -}}
     </div>

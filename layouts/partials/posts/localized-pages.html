@@ -1,0 +1,11 @@
+{{- $pages := .RegularPages -}}
+{{- if eq .Lang "en" -}}
+  {{- with index (where .Translations "Lang" "pt-br") 0 -}}
+    {{- range .RegularPages -}}
+      {{- if not (index (where .Translations "Lang" "en") 0) -}}
+        {{- $pages = $pages | append . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return ($pages.ByDate.Reverse) -}}

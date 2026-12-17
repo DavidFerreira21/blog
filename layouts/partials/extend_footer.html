@@ -2,12 +2,12 @@
 <div class="custom-footer">
   <div class="custom-footer__inner">
     <div class="custom-footer__cta">
-      <p class="custom-footer__title">Continue acompanhando os projetos</p>
-      <p class="custom-footer__subtitle">Artigos, experimentos e projetos open source sobre Cloud, Kubernetes e Platform Engineering.</p>
+      <p class="custom-footer__title">{{ if eq site.Language.Lang "en" }}Keep up with my projects{{ else }}Continue acompanhando os projetos{{ end }}</p>
+      <p class="custom-footer__subtitle">{{ if eq site.Language.Lang "en" }}Articles, experiments, and open source projects on Cloud, Kubernetes, and Platform Engineering.{{ else }}Artigos, experimentos e projetos open source sobre Cloud, Kubernetes e Platform Engineering.{{ end }}</p>
     </div>
     <div class="custom-footer__actions">
-      <a class="site-btn site-btn--primary" href="https://github.com/DavidFerreira21" target="_blank" rel="noopener noreferrer">Projetos no GitHub ↗</a>
-      <a class="site-btn site-btn--ghost" href="https://www.linkedin.com/in/davidferreirams/" target="_blank" rel="noopener noreferrer">Acompanhar no LinkedIn ↗</a>
+      <a class="site-btn site-btn--primary" href="https://github.com/DavidFerreira21" target="_blank" rel="noopener noreferrer">{{ if eq site.Language.Lang "en" }}Projects on GitHub{{ else }}Projetos no GitHub{{ end }} ↗</a>
+      <a class="site-btn site-btn--ghost" href="https://www.linkedin.com/in/davidferreirams/" target="_blank" rel="noopener noreferrer">{{ if eq site.Language.Lang "en" }}Follow on LinkedIn{{ else }}Acompanhar no LinkedIn{{ end }} ↗</a>
     </div>
   </div>
   <div class="custom-footer__divider"></div>
@@ -17,8 +17,8 @@
       <span class="custom-footer__theme">Cloud • Platform Engineering • DevOps</span>
     </div>
     <div class="custom-footer__links">
-      <a class="custom-footer__link" href="{{ "sobre/" | relURL }}">Sobre mim</a>
-      <a class="custom-footer__link" href="{{ "posts/" | relURL }}">Artigos</a>
+      <a class="custom-footer__link" href="{{ "sobre/" | relLangURL }}">{{ if eq site.Language.Lang "en" }}About me{{ else }}Sobre mim{{ end }}</a>
+      <a class="custom-footer__link" href="{{ "posts/" | relLangURL }}">{{ if eq site.Language.Lang "en" }}Articles{{ else }}Artigos{{ end }}</a>
     </div>
   </div>
 </div>
@@ -29,15 +29,15 @@
 {{- $related := (site.RegularPages.Related . | first 3) -}}
 {{- with $related }}
 <template id="related-posts-template">
-  <section class="related-posts" aria-label="Continue lendo">
-    <p class="feed-kicker">Continue explorando</p>
-    <h2>Você também pode gostar</h2>
+  <section class="related-posts" aria-label="{{ if eq site.Language.Lang "en" }}Keep reading{{ else }}Continue lendo{{ end }}">
+    <p class="feed-kicker">{{ if eq site.Language.Lang "en" }}Keep exploring{{ else }}Continue explorando{{ end }}</p>
+    <h2>{{ if eq site.Language.Lang "en" }}You might also like{{ else }}Você também pode gostar{{ end }}</h2>
     <div class="related-posts__grid">
     {{ range . }}
       <a href="{{ .RelPermalink }}" class="related-posts__item">
         <span class="related-posts__label">{{ with .Params.categories }}{{ index . 0 }}{{ else }}Artigo{{ end }}</span>
         <strong>{{ .Title }}</strong>
-        <span class="related-posts__read">Ler artigo →</span>
+        <span class="related-posts__read">{{ if eq site.Language.Lang "en" }}Read article →{{ else }}Ler artigo →{{ end }}</span>
       </a>
     {{ end }}
     </div>
@@ -56,9 +56,9 @@
     if (headings.length >= 3 && !content.closest('[data-article-toc="off"]')) {
       var toc = document.createElement('nav');
       toc.className = 'article-toc';
-      toc.setAttribute('aria-label', 'Nesta página');
+      toc.setAttribute('aria-label', '{{ if eq site.Language.Lang "en" }}On this page{{ else }}Nesta página{{ end }}');
       var title = document.createElement('strong');
-      title.textContent = 'Neste artigo';
+      title.textContent = '{{ if eq site.Language.Lang "en" }}In this article{{ else }}Neste artigo{{ end }}';
       toc.appendChild(title);
       var list = document.createElement('ol');
       headings.filter(function (h) { return h.tagName === 'H2'; }).forEach(function (h) {

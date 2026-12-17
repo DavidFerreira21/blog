@@ -1,6 +1,5 @@
 {{ define "main" }}
-{{- $pages := where site.RegularPages "Type" "posts" -}}
-{{- $pages = $pages.ByDate.Reverse -}}
+{{- $pages := partial "posts/localized-pages.html" . -}}
 {{- $count := len $pages -}}
 {{- $latestUpdate := "-" -}}
 {{- if gt $count 0 -}}
@@ -11,25 +10,27 @@
     "title" .Title
     "kicker" "Posts"
     "subtitle" .Params.description
-    "summary" "Biblioteca técnica com conteúdos de cloud, kubernetes, terraform e devops, organizada para consulta rápida."
+    "summary" (cond (eq site.Language.Lang "en") "A technical library on Cloud, Kubernetes, Terraform, and DevOps." "Biblioteca técnica com conteúdos de cloud, kubernetes, terraform e devops, organizada para consulta rápida.")
     "countPill" (printf "<strong>%d</strong> %s" $count (cond (eq $count 1) "post" "posts") | safeHTML)
-    "updatedPill" (printf "Atualizado %s" $latestUpdate)
+    "updatedPill" (printf (cond (eq site.Language.Lang "en") "Updated %s" "Atualizado %s") $latestUpdate)
     "showCategoryTabs" true
     "taxonomyStyle" true
 ) }}
 
+{{- if eq .Lang "en" }}<p class="posts-archive-note">Older articles marked “Portuguese only” open in the original language.</p>{{ end -}}
+
 {{- partial "posts/feed.html" (dict
     "pages" $pages
     "showCategorySelect" false
-    "currentCategoryLabel" "Todas as categorias"
-    "allCategoriesLabel" "Todas as categorias"
+    "currentCategoryLabel" (cond (eq site.Language.Lang "en") "All categories" "Todas as categorias")
+    "allCategoriesLabel" (cond (eq site.Language.Lang "en") "All categories" "Todas as categorias")
     "showTags" true
     "searchInputID" "posts-search-input"
-    "searchLabel" "Buscar posts"
+    "searchLabel" (cond (eq site.Language.Lang "en") "Search articles" "Buscar posts")
     "itemSingular" "post"
     "itemPlural" "posts"
-    "emptyTitle" "Nenhum post encontrado."
-    "emptyBody" "Tente buscar por outro termo, tag ou categoria."
+    "emptyTitle" (cond (eq site.Language.Lang "en") "No articles found." "Nenhum post encontrado.")
+    "emptyBody" (cond (eq site.Language.Lang "en") "Try a different keyword, tag, or category." "Tente buscar por outro termo, tag ou categoria.")
 ) }}
 
 {{ end }}
