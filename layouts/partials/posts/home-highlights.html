@@ -1,0 +1,53 @@
+{{- $en := eq site.Language.Lang "en" -}}
+{{- $items := slice -}}
+{{- $pages := .pages -}}
+{{- range .slugs -}}
+  {{- $slug := . -}}
+  {{- $match := index (where $pages "Params.slug" $slug) 0 -}}
+  {{- if not $match -}}
+    {{- range $pages -}}
+      {{- if index (where .Translations "Params.slug" $slug) 0 -}}
+        {{- $match = . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with $match -}}{{- $items = $items | append . -}}{{- end -}}
+{{- end -}}
+{{- if $items }}
+<section class="home-highlights" aria-labelledby="home-highlights-title" data-home-highlights>
+  <div class="home-highlights__inner">
+    <h2 class="feed-kicker home-highlights__label" id="home-highlights-title">{{ if $en }}Featured{{ else }}Destaques{{ end }}</h2>
+    <div class="home-highlights__slides">
+      {{- range $i, $page := $items }}
+      <article class="home-highlight" data-home-slide lang="{{ $page.Language.LanguageCode }}"{{ if ne $i 0 }} hidden{{ end }}>
+        <a class="home-highlight__link" href="{{ $page.RelPermalink }}">
+          <div class="home-highlight__copy">
+            {{- if and $en (ne $page.Lang "en") }}<span class="home-highlight__language" lang="en">Portuguese only</span>{{ end }}
+            <h3>{{ $page.Title }}</h3>
+            {{- with $page.Summary }}<p>{{ . | plainify | truncate 112 }}</p>{{ end }}
+            <span class="home-highlight__cta" lang="{{ site.Language.LanguageCode }}">{{ if $en }}Read article{{ else }}Ler artigo{{ end }} <span aria-hidden="true">→</span></span>
+          </div>
+          {{- with $page.Params.cover.image }}
+          <div class="home-highlight__media">
+            <img src="{{ . | relURL }}" alt="" decoding="async" loading="{{ if eq $i 0 }}eager{{ else }}lazy{{ end }}">
+          </div>
+          {{- end }}
+        </a>
+      </article>
+      {{- end }}
+    </div>
+    {{- if gt (len $items) 1 }}
+    <div class="home-highlights__controls" data-home-controls hidden>
+      <div class="home-highlights__dots" role="group" aria-label="{{ if $en }}Choose a featured article{{ else }}Escolher um artigo em destaque{{ end }}">
+        {{- range $i, $page := $items }}
+        <button type="button" data-home-dot aria-label="{{ printf "%s %d: %s" (cond $en "Show highlight" "Mostrar destaque") (add $i 1) $page.Title }}"{{ if eq $i 0 }} aria-current="true"{{ end }}><span aria-hidden="true"></span></button>
+        {{- end }}
+      </div>
+      <button type="button" class="home-highlights__pause" data-home-pause data-play-label="{{ if $en }}Play{{ else }}Reproduzir{{ end }}" data-pause-label="{{ if $en }}Pause{{ else }}Pausar{{ end }}">{{ if $en }}Pause{{ else }}Pausar{{ end }}</button>
+    </div>
+    <noscript><ul class="home-highlights__fallback">{{ range after 1 $items }}<li><a href="{{ .RelPermalink }}" lang="{{ .Language.LanguageCode }}">{{ .Title }}</a></li>{{ end }}</ul></noscript>
+    <script src="{{ "js/home-highlights.js" | relURL }}" defer></script>
+    {{- end }}
+  </div>
+</section>
+{{- end -}}
