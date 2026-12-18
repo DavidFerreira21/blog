@@ -78,7 +78,9 @@ In [Lab 22](https://github.com/DavidFerreira21/platform-engineering-poc/blob/mai
 
 **Terraform** owns the network, EKS, the database, and the bucket. [IaC Stack](https://iacstack.io/) is a Kubernetes controller written in Go that orchestrates Terraform and OpenTofu runs. In the lab, it tracks the request and starts Argo Workflows. Terraform generates a plan, policies check the change, and the workflow waits for approval when required before applying it.
 
-I kept Terraform so I could reuse the modules and the existing plan review process. The split in the lab is simple: **IaC Stack and Terraform deliver the AWS infrastructure; Helm and local Argo CD deliver the application to Kubernetes**. A Crossplane application API is a future option, not a dependency of this flow.
+**For this proof of concept, I chose Terraform with IaC Stack as the default for provisioning AWS infrastructure.** First, I wanted to validate the controller in practice: accept a request through the Kubernetes API, trigger a workflow, and follow its plan and approval through to the result. Second, in the fictional Contoso Bank scenario, I assumed the company already had Terraform modules and a plan review process. It made little sense to rewrite its provisioning just to try a different way of requesting infrastructure. I wanted to test how a team makes a request and tracks delivery, not replace the engine that already creates the resources.
+
+That leaves a clear split: **IaC Stack orchestrates Terraform to deliver AWS infrastructure; Helm and local Argo CD deliver the application to Kubernetes.** Later, I want to evaluate moving selected capabilities to Crossplane where it simplifies the contract or reconciliation. It is not a wholesale replacement for Terraform or a dependency of Lab 22.
 
 ![IaC Stack tracks infrastructure intent, while Argo Workflows runs the plan, policy checks, and Terraform.](/images/engineering-platform-architecture/iacstack-flow.webp)
 
@@ -118,7 +120,7 @@ I’ll only consider the lab validated end to end once we can complete a full **
 
 1. **Experience Layer:** the developer declares the microservice and its dependencies. The request is recorded in Git.
 2. **Control Plane:** if the service needs new infrastructure, the infrastructure request reaches the Hub as an `IaCStack`, where its status can be tracked.
-3. **Workflow Plane:** CI tests the code, builds the image, and publishes it. Any missing AWS infrastructure goes through a separate request governed by IaC Stack and Terraform, including the required approvals.
+3. **Workflow Plane:** CI tests the code, builds the image, and publishes it. If there is an infrastructure request, IaC Stack coordinates the Terraform run, with plan review and approval when required.
 4. **GitOps Bridge and Data Plane:** the bridge makes the infrastructure references available. With the image version declared in Git, local Argo CD renders the Helm chart and syncs the microservice to its target cluster.
 5. **Observability Plane:** the team checks whether the service is healthy and has signals to investigate when something isn’t working.
 
