@@ -12,6 +12,11 @@ editorialToc: true
 cover:
   image: "images/caminho-do-microsservico.jpg"
   alt: "Um caminho conecta a máquina do desenvolvedor aos serviços no ambiente de homologação."
+editorialAudio:
+  file: "audio/caminho-do-microsservico.mp3"
+  title: "Ouça o artigo"
+  description: "4 min e 41 s · Narração em português, gerada com IA a partir da minha voz."
+  fallback: "Abrir o áudio em MP3"
 editorialIntro: |-
   *Montando uma plataforma de engenharia, parte 3*
   
