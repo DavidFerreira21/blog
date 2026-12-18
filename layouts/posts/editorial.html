@@ -37,6 +37,24 @@
   {{ with $intro }}<div class="post-lead">{{ $.RenderString (dict "display" "block") . }}</div>{{ end }}
   {{- $isHidden := (.Param "cover.hiddenInSingle") | default (.Param "cover.hidden") | default false }}
   {{- partial "cover.html" (dict "cxt" . "IsSingle" true "isHidden" $isHidden) }}
+  {{- with .Params.editorialAudio }}
+  {{- $audioFile := .file | relURL }}
+  <section class="post-audio" aria-labelledby="post-audio-title">
+    <div class="post-audio__meta">
+      <svg class="post-audio__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M3 14v-2a9 9 0 0 1 18 0v2M3 14v3a2 2 0 0 0 2 2h2v-6H5a2 2 0 0 0-2 1ZM21 14v3a2 2 0 0 1-2 2h-2v-6h2a2 2 0 0 1 2 1Z"/>
+      </svg>
+      <div>
+        <h2 id="post-audio-title">{{ .title }}</h2>
+        <p id="post-audio-description">{{ .description }}</p>
+      </div>
+    </div>
+    <audio controls preload="none" aria-labelledby="post-audio-title" aria-describedby="post-audio-description">
+      <source src="{{ $audioFile }}" type="audio/mpeg">
+      <a href="{{ $audioFile }}">{{ .fallback }}</a>
+    </audio>
+  </section>
+  {{- end }}
   {{- if and (not $intro) (.Param "ShowToc") }}
   {{- partial "toc.html" . }}
   {{- end }}

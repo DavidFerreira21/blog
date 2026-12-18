@@ -9,6 +9,11 @@ categories: ["platform-engineering"]
 draft: false
 layout: editorial
 editorialToc: true
+editorialAudio:
+  file: "audio/da-intencao-ao-deploy.mp3"
+  title: "Ouça o artigo"
+  description: "11 min e 02 s · Narração em português, gerada com IA a partir da minha voz."
+  fallback: "Abrir o áudio em MP3"
 images: ["images/engineering-platform-architecture/architecture.jpg"]
 cover:
   image: "images/engineering-platform-architecture/architecture.jpg"
