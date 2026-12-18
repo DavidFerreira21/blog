@@ -17,7 +17,7 @@ editorialIntro: |-
   
   “Na minha máquina, o microsserviço já roda. Agora, como eu coloco isso em homologação?”
   
-  Foi com essa dor que comecei a [parte 1](https://davidferreira.blog/posts/por-que-plataforma-de-engenharia/): o código tá pronto, mas o time ainda precisa descobrir como publicar, quem libera o acesso e onde olhar se der errado. Na [parte 2](https://davidferreira.blog/posts/da-intencao-ao-deploy-arquitetura-da-plataforma/), mostrei a arquitetura da POC. Agora vou pegar o mesmo microsserviço Python que aparece no final daquele artigo e acompanhar o pedido até a homologação.
+  Foi com essa dor que comecei a [parte 1](https://davidferreira.blog/posts/por-que-plataforma-de-engenharia/): o código tá pronto, mas o time ainda precisa descobrir como publicar, quem libera o acesso e onde olhar se der errado. Na [parte 2](https://davidferreira.blog/posts/da-intencao-ao-deploy-arquitetura-da-plataforma/), mostrei a arquitetura da POC. Antes de pôr a mão na massa e começar a montar o laboratório, quero conectar essas peças pelo lado do dev: o que a plataforma entrega quando ele faz o pedido e o que só dá pra validar depois que o código chega ao repositório? Pra isso, vou seguir o mesmo microsserviço Python daquele artigo até a homologação.
   
   Simplifiquei o fluxo da POC pra mostrar uma forma de montar esse caminho. Numa empresa, aprovações, exceções e regras de cada área de negócio podem mudar bastante o percurso.
 ---
