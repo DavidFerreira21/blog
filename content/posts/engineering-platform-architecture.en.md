@@ -62,23 +62,23 @@ These are **logical boundaries of responsibility**. Two layers can share a clust
 
 Before building the portal, I need to define what a team can request, who can request it, and how they track the result. That’s what I mean by **API-first** here. The lab runs on EKS, so I chose the [Kubernetes API](https://kubernetes.io/docs/reference/kubernetes-api/): I can reuse its authentication and [RBAC authorization](https://kubernetes.io/docs/reference/access-authn-authz/controlling-access/) rather than implementing both in a separate API.
 
-Kubernetes also lets us define resource types. A **CRD** defines the type; a **CR** is an object of that type. It’s the difference between defining what a microservice request can contain and submitting an actual request. The [CRD lesson in the Kubernetes Visual Guide](https://github.com/DavidFerreira21/kubernetes-visual-guide/blob/main/trilhas/03-arquitetura/crds-custom-resources/README.md) shows how this works in practice.
+Kubernetes also lets us define resource types. A **CRD** defines the type; a **CR** is an object of that type. In this lab, for example, `IaCStack` defines the shape of an infrastructure request. Each completed request is a CR. The [CRD lesson in the Kubernetes Visual Guide](https://github.com/DavidFerreira21/kubernetes-visual-guide/blob/main/trilhas/03-arquitetura/crds-custom-resources/README.md) shows the difference in practice.
 
 ## Three flows that connect these layers
 
 ### 1. GitOps: from intent to Kubernetes objects
 
-We declare the request in Git and track its changes there. Argo CD syncs that intent with Kubernetes. [Lab 22](https://github.com/DavidFerreira21/platform-engineering-poc/blob/main/docs/architecture.md) uses Kustomize and Argo CD to deliver the manifests directly. In the target architecture, the local Argo CD will sync the microservice request, and [Crossplane](https://docs.crossplane.io/latest/composition/composite-resources/) will create and maintain the application’s objects, such as the `Deployment` and `Service`. The namespace and shared controls are set up during onboarding. That gives each object one owner. See the [GitOps principles](https://opengitops.dev/#gitops-principles).
+In [Lab 22](https://github.com/DavidFerreira21/platform-engineering-poc/blob/main/labs/22-uat-faturas.md), application configuration lives in Git: Helm charts describe the resources, and values define how each service runs. **Local Argo CD**, in the Spoke’s Management cluster, reads Git, renders the chart, and applies the objects to the authorized cluster. Helm renders the manifests; **Argo CD deploys and reconciles them**. Neither the squad nor the Hub needs direct access to the PCI or non-PCI cluster APIs to deploy the application. Namespaces and shared controls are set up during onboarding. See the [GitOps principles](https://opengitops.dev/#gitops-principles).
 
 ![GitOps syncs declared requests from Git; Argo CD applies intent in the authorized destination.](/images/engineering-platform-architecture/gitops-flow.webp)
 
-*The diagram shows today’s Argo CD delivery path. The Crossplane microservice API is the planned next step described above. [Open the full-size diagram](https://github.com/DavidFerreira21/platform-engineering-poc/blob/addd40a96bf45f1a091a1fbfce0333d2f20a4a59/docs/flows/gitops-flow.png).*
+*The diagram shows local Argo CD delivering applications to authorized clusters. In Lab 22, application manifests are rendered from Helm charts. [Open the full-size diagram](https://github.com/DavidFerreira21/platform-engineering-poc/blob/addd40a96bf45f1a091a1fbfce0333d2f20a4a59/docs/flows/gitops-flow.png).*
 
 ### 2. Infrastructure: from the plan to AWS
 
 **Terraform** owns the network, EKS, the database, and the bucket. [IaC Stack](https://iacstack.io/) is a Kubernetes controller written in Go that orchestrates Terraform and OpenTofu runs. In the lab, it tracks the request and starts Argo Workflows. Terraform generates a plan, policies check the change, and the workflow waits for approval when required before applying it.
 
-I kept Terraform so I could reuse the modules and the existing plan review process. Crossplane owns application resources **inside Kubernetes**. Terraform owns the AWS infrastructure.
+I kept Terraform so I could reuse the modules and the existing plan review process. The split in the lab is simple: **IaC Stack and Terraform deliver the AWS infrastructure; Helm and local Argo CD deliver the application to Kubernetes**. A Crossplane application API is a future option, not a dependency of this flow.
 
 ![IaC Stack tracks infrastructure intent, while Argo Workflows runs the plan, policy checks, and Terraform.](/images/engineering-platform-architecture/iacstack-flow.webp)
 
@@ -117,9 +117,9 @@ I’ll walk through the lab step by step: setting up the platform foundation, co
 I’ll only consider the lab validated end to end once we can complete a full **Golden Path**. A developer requests a Python microservice built with the company’s standard framework, with access to a database and an S3 bucket. They still need to know what the service depends on and write the code that uses those dependencies. What they don’t need to build from scratch is the path for deploying it, setting up access, and tracking delivery.
 
 1. **Experience Layer:** the developer declares the microservice and its dependencies. The request is recorded in Git.
-2. **Control Plane:** Argo CD syncs the intent with the Kubernetes API. The request’s status is available to track.
+2. **Control Plane:** if the service needs new infrastructure, the infrastructure request reaches the Hub as an `IaCStack`, where its status can be tracked.
 3. **Workflow Plane:** CI tests the code, builds the image, and publishes it. Any missing AWS infrastructure goes through a separate request governed by IaC Stack and Terraform, including the required approvals.
-4. **GitOps Bridge and Data Plane:** the bridge makes the infrastructure references available. Crossplane prepares the application’s Kubernetes resources according to the platform’s standard, and the microservice runs in the target environment.
+4. **GitOps Bridge and Data Plane:** the bridge makes the infrastructure references available. With the image version declared in Git, local Argo CD renders the Helm chart and syncs the microservice to its target cluster.
 5. **Observability Plane:** the team checks whether the service is healthy and has signals to investigate when something isn’t working.
 
 The test is easy to state: **could the developer describe what they wanted, track delivery, and get a working microservice without having to assemble each step by hand?** If they still have to chase three teams to find out where the request got stuck, the architecture may look good, but the path still needs work.
