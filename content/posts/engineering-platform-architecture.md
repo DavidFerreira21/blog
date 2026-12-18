@@ -10,9 +10,9 @@ draft: false
 layout: editorial
 editorialToc: true
 editorialAudio:
-  file: "audio/da-intencao-ao-deploy.mp3"
+  file: "audio/da-intencao-ao-deploy-revisado.mp3"
   title: "Ouça o artigo"
-  description: "11 min e 02 s · Narração em português, gerada com IA a partir da minha voz."
+  description: "10 min e 35 s · Narração em português, gerada com IA a partir da minha voz."
   fallback: "Abrir o áudio em MP3"
 images: ["images/engineering-platform-architecture/architecture.jpg"]
 cover:
@@ -26,8 +26,6 @@ editorialIntro: |-
   Foi desse problema que eu parti. Nesta série, uso uma **prova de conceito (POC)** pra testar, em laboratório, conceitos de engenharia de plataforma, decisões de arquitetura e ferramentas.
 ---
 *Topologia-alvo do laboratório. [Abrir o diagrama em tamanho completo](https://github.com/DavidFerreira21/platform-engineering-poc/blob/addd40a96bf45f1a091a1fbfce0333d2f20a4a59/docs/arquitetura%20Plataform.png).*
-
-> **Nota sobre o áudio:** a narração ainda reflete o desenho anterior. A entrega atual do Lab 22 está descrita no texto atualizado abaixo.
 
 ## A arquitetura começa pelo problema
 
