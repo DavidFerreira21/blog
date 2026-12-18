@@ -27,6 +27,8 @@ editorialIntro: |-
 ---
 *Topologia-alvo do laboratório. [Abrir o diagrama em tamanho completo](https://github.com/DavidFerreira21/platform-engineering-poc/blob/addd40a96bf45f1a091a1fbfce0333d2f20a4a59/docs/arquitetura%20Plataform.png).*
 
+> **Nota sobre o áudio:** a narração ainda reflete o desenho anterior. A entrega atual do Lab 22 está descrita no texto atualizado abaixo.
+
 ## A arquitetura começa pelo problema
 
 O laboratório simula o Contoso Bank, um banco fictício com vários microsserviços. Alguns precisam de banco de dados, outros guardam arquivos, e todos precisam de um jeito de publicar mudanças e acompanhar o que está rodando.
@@ -67,23 +69,23 @@ A trilha prática começa em homologação (UAT).
 
 Antes de construir o portal, preciso definir o que o time pode pedir, quem pode pedir e como acompanhar o resultado. É isso que chamo de **API-first** aqui. Escolhi a [API do Kubernetes](https://kubernetes.io/docs/reference/kubernetes-api/) porque o lab usa EKS e posso reaproveitar a autenticação e a [autorização via RBAC](https://kubernetes.io/docs/reference/access-authn-authz/controlling-access/), em vez de implementar essas peças numa API própria.
 
-O Kubernetes também permite criar tipos de recurso. Uma **CRD** define o tipo; um **CR** é um objeto daquele tipo. É a diferença entre definir o que um pedido de microsserviço aceita e registrar um pedido de verdade. A [aula de CRDs do Kubernetes Visual Guide](https://github.com/DavidFerreira21/kubernetes-visual-guide/blob/main/trilhas/03-arquitetura/crds-custom-resources/README.md) mostra isso na prática.
+O Kubernetes também permite criar tipos de recurso. Uma **CRD** define o tipo; um **CR** é um objeto daquele tipo. No laboratório, por exemplo, `IaCStack` define o formato de um pedido de infraestrutura. Cada pedido preenchido é um CR. A [aula de CRDs do Kubernetes Visual Guide](https://github.com/DavidFerreira21/kubernetes-visual-guide/blob/main/trilhas/03-arquitetura/crds-custom-resources/README.md) mostra essa diferença na prática.
 
 ## Três fluxos que conectam essas camadas
 
 ### 1. GitOps: da intenção aos objetos no Kubernetes
 
-O pedido fica declarado e versionado no Git. O Argo CD sincroniza essa intenção com o Kubernetes. O [Lab 22](https://github.com/DavidFerreira21/platform-engineering-poc/blob/main/docs/architecture.md) usa Kustomize e Argo CD pra entregar os manifests diretamente. Na arquitetura-alvo, o Argo CD local vai sincronizar o pedido de microsserviço, e o [Crossplane](https://docs.crossplane.io/latest/composition/composite-resources/) vai criar e manter os objetos da aplicação, como `Deployment` e `Service`. O namespace e os controles compartilhados ficam no onboarding. Assim, cada objeto tem um responsável. [Princípios do GitOps](https://opengitops.dev/#gitops-principles).
+No [Lab 22](https://github.com/DavidFerreira21/platform-engineering-poc/blob/main/labs/22-uat-faturas.md), a configuração da aplicação fica no Git: os charts Helm descrevem os recursos e os valores definem como cada serviço vai rodar. O **Argo CD local**, no Management da Spoke, lê o Git, renderiza o chart e aplica os objetos no cluster autorizado. Helm monta os manifests; **quem faz o deploy e reconcilia é o Argo CD**. Nem a squad nem o Hub precisam acessar diretamente as APIs dos clusters PCI e Não-PCI pra publicar. O namespace e os controles compartilhados ficam no onboarding. [Princípios do GitOps](https://opengitops.dev/#gitops-principles).
 
 ![O GitOps sincroniza pedidos a partir do Git; o Argo CD aplica a intenção no destino autorizado.](/images/engineering-platform-architecture/gitops-flow.webp)
 
-*O diagrama mostra o caminho atual de entrega via Argo CD. A API de microsserviços com Crossplane é a evolução descrita acima. [Abrir diagrama em tamanho completo](https://github.com/DavidFerreira21/platform-engineering-poc/blob/addd40a96bf45f1a091a1fbfce0333d2f20a4a59/docs/flows/gitops-flow.png).*
+*O diagrama mostra o Argo CD local entregando as aplicações nos clusters autorizados. No Lab 22, os manifests de aplicação são renderizados a partir dos charts Helm. [Abrir diagrama em tamanho completo](https://github.com/DavidFerreira21/platform-engineering-poc/blob/addd40a96bf45f1a091a1fbfce0333d2f20a4a59/docs/flows/gitops-flow.png).*
 
 ### 2. Infraestrutura: do plano à AWS
 
 Rede, EKS, banco e bucket ficam com o **Terraform**. O [IaC Stack](https://iacstack.io/) é um controller Kubernetes escrito em Go que orquestra execuções de Terraform e OpenTofu. No lab, ele acompanha o pedido e aciona o Argo Workflows. O Terraform gera o plano, as políticas avaliam a mudança e, quando precisa de aprovação, o fluxo espera antes de aplicar.
 
-Escolhi manter o Terraform pra reaproveitar os módulos e o processo de revisão do plano. O Crossplane fica com os recursos da aplicação **dentro do Kubernetes**, não com a infraestrutura da AWS.
+Escolhi manter o Terraform pra reaproveitar os módulos e o processo de revisão do plano. A divisão no laboratório é simples: **IaC Stack e Terraform entregam a infraestrutura AWS; Helm e Argo CD local entregam a aplicação no Kubernetes**. Uma API de aplicações com Crossplane fica como evolução futura, não como dependência deste fluxo.
 
 ![O IaC Stack acompanha a intenção de infraestrutura, e o Argo Workflows executa o plano, a aplicação de políticas e o Terraform.](/images/engineering-platform-architecture/iacstack-flow.webp)
 
@@ -122,9 +124,9 @@ Vou detalhar a construção do laboratório etapa por etapa: montar a base da pl
 Só vou considerar o laboratório validado de ponta a ponta quando a gente conseguir percorrer um **Golden Path** completo. O dev declara que quer um microsserviço Python, usando o framework padrão da companhia, com acesso a um banco e a um bucket S3. Ele continua responsável por saber do que o serviço precisa e por escrever o código que usa essas dependências. O que ele não precisa montar do zero é o caminho pra publicar, configurar acesso e acompanhar a entrega.
 
 1. **Experience Layer:** o dev declara o microsserviço e as dependências. O pedido fica registrado no Git.
-2. **Control Plane:** o Argo CD sincroniza a intenção com a API do Kubernetes. O estado do pedido fica disponível pra acompanhamento.
+2. **Control Plane:** se o serviço precisa de infraestrutura nova, o pedido de infraestrutura chega ao Hub como um `IaCStack` e seu estado fica disponível pra acompanhamento.
 3. **Workflow Plane:** o CI testa o código, constrói e publica a imagem. Se faltar infraestrutura na AWS, ela passa por um pedido separado, governado pelo fluxo de IaC Stack e Terraform, com os controles de aprovação previstos.
-4. **GitOps Bridge e Data Plane:** o Bridge disponibiliza as referências da infraestrutura. O Crossplane prepara os recursos Kubernetes da aplicação conforme o padrão, e o microsserviço roda no ambiente de destino.
+4. **GitOps Bridge e Data Plane:** o Bridge disponibiliza as referências da infraestrutura. Com a versão da imagem declarada no Git, o Argo CD local renderiza o chart Helm e sincroniza o microsserviço no cluster de destino.
 5. **Observability Plane:** o time verifica se o serviço está saudável e tem sinais pra investigar quando algo não funciona.
 
 O teste é simples de enunciar: **o dev conseguiu declarar o que queria, acompanhar a entrega e receber um microsserviço funcional sem montar cada etapa na mão?** Se ainda precisa correr atrás de três times pra descobrir onde o pedido parou, a arquitetura pode estar bem desenhada, mas o caminho ainda precisa melhorar.
