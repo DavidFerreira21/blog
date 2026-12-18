@@ -43,6 +43,6 @@ Quando a squad envia o código, o CI roda os testes configurados, gera e publica
 
 Se o deploy ficou verde, mas o PDF não foi gravado, repetir o deploy pode não resolver nada. Um status como **“serviço publicado, mas sem acesso ao bucket”** já diz onde começar a investigar. É diferente de **“aguardando aprovação da infraestrutura”**. Mostrar “concluído” nos dois casos não ajuda ninguém.
 
-Na parte 4, vou montar o **Hub**, a base de onde a plataforma vai coordenar os pedidos. Depois vem a **Spoke**, onde os serviços vão rodar. Se eu fizer alguma validação nessa etapa, vai ser um teste pequeno da própria Spoke. Só depois vou ligar as peças e acompanhar um pedido de ponta a ponta.
+Na parte 4, vou montar o **Hub**, a base de onde a plataforma vai coordenar os pedidos. Depois vem a **Spoke**, onde os serviços vão rodar. Se houver alguma checagem durante a montagem, ela vai ser pequena e restrita à etapa em questão, seja no Hub ou na Spoke. Só depois vou ligar as peças e acompanhar um pedido de ponta a ponta.
 
 E voltando à pergunta do início: o dev ainda é quem escreve o código e valida a fatura. O que ele não precisa mais fazer é descobrir, toda vez, como sair da própria máquina e chegar a um serviço funcionando em homologação. **O valor da plataforma aparece quando o próximo time consegue seguir o mesmo caminho sem ter que inventá-lo de novo.**
