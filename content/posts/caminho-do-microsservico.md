@@ -6,7 +6,7 @@ description: "Do código na máquina do dev ao microsserviço em homologação: 
 summary: "Um pedido, dois caminhos de infraestrutura e a diferença entre ter a esteira pronta e ter o microsserviço funcionando."
 tags: ["golden-path", "experiencia-do-desenvolvedor", "entrega-de-software"]
 categories: ["platform-engineering"]
-draft: false
+draft: true
 layout: editorial
 editorialToc: true
 cover:
