@@ -11,6 +11,11 @@ layout: "editorial"
 cover:
   image: "images/por-que-plataforma-de-engenharia.jpg"
   alt: "Caminhos sinuosos convergem em uma rota dourada compartilhada."
+editorialAudio:
+  file: "audio/por-que-plataforma-de-engenharia.mp3"
+  title: "Ouça o artigo"
+  description: "4 min e 47 s · Narração em português, gerada com IA a partir da minha voz."
+  fallback: "Abrir o áudio em MP3"
 editorialIntro: |-
   O código tá pronto. Agora falta descobrir quem libera o acesso, como publicar e onde olhar se der errado.  
   O time do lado resolveu tudo isso mês passado.  
