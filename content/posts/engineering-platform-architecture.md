@@ -27,18 +27,6 @@ editorialIntro: |-
 ---
 *Topologia-alvo do laboratório. [Abrir o diagrama em tamanho completo](https://github.com/DavidFerreira21/platform-engineering-poc/blob/addd40a96bf45f1a091a1fbfce0333d2f20a4a59/docs/arquitetura%20Plataform.png).*
 
-## Onde cada parte roda?
-
-Na **conta central da plataforma**, o desenho prevê um único cluster EKS: o **Hub**. É ali que ficam o plano de controle da plataforma e os workflows de infraestrutura.
-
-Homologação (UAT) e produção (PROD) têm contas separadas no desenho-alvo. Cada conta de ambiente é uma **Spoke** e segue o mesmo modelo, com três clusters EKS:
-
-- **Management:** roda o Argo CD local e concentra a coleta de logs e traces do ambiente.
-- **PCI:** recebe as aplicações sujeitas aos controles de segurança de cartões.
-- **Non-PCI:** recebe as aplicações fora desse escopo.
-
-A trilha prática começa em homologação (UAT).
-
 ## A arquitetura começa pelo problema
 
 O laboratório simula o Contoso Bank, um banco fictício com vários microsserviços. Alguns precisam de banco de dados, outros guardam arquivos, e todos precisam de um jeito de publicar mudanças e acompanhar o que está rodando.
@@ -62,6 +50,18 @@ Usei a [arquitetura em planos do OpenChoreo](https://openchoreo.dev/blog/platfor
 | **Observability Plane** | Reúne métricas, logs e traces pra mostrar como a aplicação se comporta depois do deploy. |
 
 Essas são **fronteiras lógicas de responsabilidade**. Duas camadas podem compartilhar um cluster. Separar fisicamente é uma decisão de isolamento, não uma exigência do modelo.
+
+## Onde cada parte roda?
+
+Na **conta central da plataforma**, o desenho prevê um único cluster EKS: o **Hub**. É ali que ficam o plano de controle da plataforma e os workflows de infraestrutura.
+
+Homologação (UAT) e produção (PROD) têm contas separadas no desenho-alvo. Cada conta de ambiente é uma **Spoke** e segue o mesmo modelo, com três clusters EKS:
+
+- **Management:** roda o Argo CD local e concentra a coleta de logs e traces do ambiente.
+- **PCI:** recebe as aplicações sujeitas aos controles de segurança de cartões.
+- **Non-PCI:** recebe as aplicações fora desse escopo.
+
+A trilha prática começa em homologação (UAT).
 
 ## API-first: o contrato vem antes do portal
 
