@@ -46,3 +46,5 @@ Se o deploy ficou verde, mas o PDF não foi gravado, repetir o deploy pode não 
 Na parte 4, vou montar o **Hub**, a base de onde a plataforma vai coordenar os pedidos. Depois vem a **Spoke**, onde os serviços vão rodar. Se houver alguma checagem durante a montagem, ela vai ser pequena e restrita à etapa em questão, seja no Hub ou na Spoke. Só depois vou ligar as peças e acompanhar um pedido de ponta a ponta.
 
 E voltando à pergunta do início: o dev ainda é quem escreve o código e valida a fatura. O que ele não precisa mais fazer é descobrir, toda vez, como sair da própria máquina e chegar a um serviço funcionando em homologação. **O valor da plataforma aparece quando o próximo time consegue seguir o mesmo caminho sem ter que inventá-lo de novo.**
+
+**Quer acompanhar a construção?** O [repositório da prova de conceito no GitHub](https://github.com/DavidFerreira21/platform-engineering-poc) já tá público. O laboratório ainda não tá completo: vou evoluir os labs e a documentação conforme os próximos artigos da série saírem.
