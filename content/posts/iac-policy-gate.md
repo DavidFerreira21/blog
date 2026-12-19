@@ -9,6 +9,11 @@ categories: ["governanca", "projetos"]
 draft: false
 layout: editorial
 editorialToc: true
+editorialAudio:
+  file: "audio/iac-policy-gate.mp3"
+  title: "Ouça o artigo"
+  description: "5 min e 7 s · Narração em português."
+  fallback: "Abrir o áudio em MP3"
 images: ["images/iac-policy-gate/capa.webp"]
 cover:
   image: "images/iac-policy-gate/capa.webp"
