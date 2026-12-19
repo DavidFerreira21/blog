@@ -9,11 +9,11 @@ categories: ["governanca", "projetos"]
 draft: false
 layout: editorial
 editorialToc: true
-editorialCoverImage: "images/iac-policy-gate/capa-horizontal.webp"
-images: ["images/iac-policy-gate/capa.webp"]
+editorialCoverImage: "images/iac-policy-gate/cover-wide-en.webp"
+images: ["images/iac-policy-gate/cover-square-en.webp"]
 cover:
-  image: "images/iac-policy-gate/capa.webp"
-  alt: "IaC Policy Gate cover in Portuguese, showing the flow from a JSON plan to a deployment decision."
+  image: "images/iac-policy-gate/cover-square-en.webp"
+  alt: "IaC Policy Gate: centralized governance for your IaC pipeline, from a JSON plan to a deployment decision."
 editorialIntro: |-
   Do you check security and compliance standards **before apply**, or find out what fell outside the rules after the resource was created?
 
