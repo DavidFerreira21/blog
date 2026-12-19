@@ -36,7 +36,16 @@
   </header>
   {{ with $intro }}<div class="post-lead">{{ $.RenderString (dict "display" "block") . }}</div>{{ end }}
   {{- $isHidden := (.Param "cover.hiddenInSingle") | default (.Param "cover.hidden") | default false }}
+  {{- if and .Params.editorialCoverImage (not $isHidden) }}
+  <figure class="entry-cover">
+    <picture>
+      <source media="(max-width: 600px)" srcset="{{ .Params.cover.image | absURL }}">
+      <img loading="eager" src="{{ .Params.editorialCoverImage | absURL }}" alt="{{ .Params.cover.alt | plainify }}">
+    </picture>
+  </figure>
+  {{- else }}
   {{- partial "cover.html" (dict "cxt" . "IsSingle" true "isHidden" $isHidden) }}
+  {{- end }}
   {{- with .Params.editorialAudio }}
   {{- $audioFile := .file | relURL }}
   <section class="post-audio" aria-labelledby="post-audio-title">

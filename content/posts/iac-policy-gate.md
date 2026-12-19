@@ -9,6 +9,7 @@ categories: ["governanca", "projetos"]
 draft: false
 layout: editorial
 editorialToc: true
+editorialCoverImage: "images/iac-policy-gate/capa-horizontal.webp"
 editorialAudio:
   file: "audio/iac-policy-gate.mp3"
   title: "Ouça o artigo"

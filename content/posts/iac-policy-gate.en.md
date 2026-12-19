@@ -9,6 +9,7 @@ categories: ["governanca", "projetos"]
 draft: false
 layout: editorial
 editorialToc: true
+editorialCoverImage: "images/iac-policy-gate/capa-horizontal.webp"
 images: ["images/iac-policy-gate/capa.webp"]
 cover:
   image: "images/iac-policy-gate/capa.webp"

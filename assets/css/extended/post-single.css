@@ -289,8 +289,3 @@
   height: auto;
   object-fit: contain;
 }
-
-/* Keep the Policy Gate's square cover compact on article pages only. */
-.post-single .entry-cover:has(img[src$="/images/iac-policy-gate/capa.webp"]) {
-  max-width: min(var(--post-shell-width), 520px);
-}
